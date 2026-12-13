@@ -21,7 +21,7 @@ h2{font-size:11px;letter-spacing:.13em;font-weight:600;color:#777;margin:38px 0 
 .shortcuts{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:9px}
 .tile{position:relative;min-height:82px;border:1px solid transparent;border-radius:5px;background:transparent;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:9px;text-decoration:none;color:#ccc;padding:12px 8px}
 .tile:hover{background:#1b1b1b;border-color:#333}
-.symbol{width:30px;height:30px;border:1px solid #444;border-radius:7px;background:#202020;display:grid;place-items:center;font-size:13px;font-weight:600;color:#ddd}
+.symbol{width:34px;height:34px;border:1px solid #444;border-radius:8px;background:#202020;display:grid;place-items:center;overflow:hidden;font-size:13px;font-weight:600;color:#ddd}.symbol img{width:100%;height:100%;object-fit:contain;padding:4px}.symbol .fallback{display:grid;place-items:center;width:100%;height:100%}
 .tile span:last-child{font-size:12px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .remove{position:absolute;right:3px;top:2px;border:0;background:transparent;color:#777;font-size:17px;cursor:pointer;line-height:1;opacity:0}
 .tile:hover .remove,.remove:focus{opacity:1}
@@ -97,7 +97,16 @@ footer{text-align:center;color:#555;font-size:11px;margin-top:58px}
     }
     shortcuts.forEach((item,index)=>{
       const a=document.createElement("a"); a.className="tile"; a.href=item.url; a.target="_blank"; a.rel="noopener noreferrer";
-      const symbol=document.createElement("span"); symbol.className="symbol"; symbol.textContent=(item.name.trim()[0]||"W").toUpperCase();
+      const symbol=document.createElement("span"); symbol.className="symbol";
+      const fallback=document.createElement("span"); fallback.className="fallback"; fallback.textContent=(item.name.trim()[0]||"W").toUpperCase();
+      const img=document.createElement("img"); img.alt=""; img.loading="lazy"; img.referrerPolicy="no-referrer";
+      try {
+        const host=new URL(item.url).hostname;
+        img.src="https://www.google.com/s2/favicons?domain="+encodeURIComponent(host)+"&sz=64";
+        img.addEventListener("error",()=>{img.remove();symbol.append(fallback);},{once:true});
+        img.addEventListener("load",()=>{if(!img.naturalWidth){img.remove();symbol.append(fallback);}},{once:true});
+        symbol.append(img);
+      } catch { symbol.append(fallback); }
       const label=document.createElement("span"); label.textContent=item.name;
       const remove=document.createElement("button"); remove.className="remove"; remove.type="button"; remove.textContent="×"; remove.title="Shortcut löschen"; remove.setAttribute("aria-label",item.name+" löschen");
       remove.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();shortcuts.splice(index,1);save();render();});
