@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>XINC</title>
+<style>
+:root{color-scheme:dark;--bg:#101010;--panel:#181818;--line:#303030;--muted:#888;--text:#eee;--accent:#ddd}
+body.light{color-scheme:light;--bg:#f5f5f5;--panel:#fff;--line:#d5d5d5;--muted:#777;--text:#171717;--accent:#222}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{width:min(820px,92vw);margin:0 auto;padding:15vh 0 42px}
+.brand{text-align:center;font-size:46px;font-weight:650;letter-spacing:.22em;margin:0 0 8px}
+.sub{text-align:center;color:#777;font-size:13px;margin:0 0 42px}
+.search{display:flex;gap:0;border:1px solid #3a3a3a;background:#171717;border-radius:7px;padding:4px}
+.search:focus-within{border-color:#777}
+.search input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--text);font-size:15px;padding:12px}
+.search button,.add button,.settings-toggle,.setting-action{border:1px solid #444;border-radius:5px;background:#292929;color:#eee;font-size:13px;padding:0 17px;cursor:pointer}
+.search button:hover,.add button:hover,.settings-toggle:hover,.setting-action:hover{background:#383838}
+.topbar{position:fixed;top:18px;right:20px;z-index:30;display:flex;justify-content:flex-end;margin:0}
+.settings-toggle{display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--text);font-family:Arial,sans-serif;font-size:27px;font-weight:400;line-height:1;cursor:pointer;transition:opacity .18s ease}.settings-toggle:hover{opacity:.68}
+.settings-panel{position:fixed;top:66px;right:20px;z-index:29;width:min(370px,calc(100vw - 32px));max-height:calc(100vh - 84px);overflow:auto;margin:0;padding:17px;border:1px solid var(--line);border-radius:10px;background:var(--panel);box-shadow:0 14px 40px rgba(0,0,0,.24);opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-10px) scale(.985);transform-origin:top right;transition:opacity .2s ease,transform .24s cubic-bezier(.2,.8,.2,1),visibility .24s}
+.settings-panel.open{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0) scale(1)}
+@media(prefers-reduced-motion:reduce){.settings-panel{transition:none}}
+.settings-panel h2{margin:0 0 17px}
+.setting-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-top:1px solid var(--line);font-size:13px}
+.setting-row:first-of-type{border-top:0}
+.setting-row select{max-width:52%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:5px;padding:9px}
+.setting-row small{display:block;color:var(--muted);font-size:11px;margin-top:4px;line-height:1.4}
+.setting-action{padding:9px 12px}
+body.light .search,body.light .add input{background:#fff;border-color:#ccc;color:#171717}
+body.light .search input{color:#171717}
+body.light .tile{color:#333}
+body.light .tile:hover{background:#eee;border-color:#ddd}
+body.light .symbol{background:#eee;border-color:#ccc;color:#222}
+body.light .install-hint{background:#fff;border-color:#ddd;color:#444}
+body.light .install-hint strong{color:#111}
+body.light .privacy-warning{border-color:#ddd;color:#666}
+body.light .privacy-warning strong{color:#333}
+h2{font-size:11px;letter-spacing:.13em;font-weight:600;color:#777;margin:38px 0 14px}
+.shortcuts{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:9px}
+.tile{position:relative;min-height:82px;border:1px solid transparent;border-radius:5px;background:transparent;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:9px;text-decoration:none;color:#ccc;padding:12px 8px}
+.tile:hover{background:#1b1b1b;border-color:#333}
+.symbol{width:34px;height:34px;border:1px solid #444;border-radius:8px;background:#202020;display:grid;place-items:center;overflow:hidden;font-size:13px;font-weight:600;color:#ddd}.symbol img{width:100%;height:100%;object-fit:contain;padding:4px}.symbol .fallback{display:grid;place-items:center;width:100%;height:100%}
+.tile span:last-child{font-size:12px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.remove{position:absolute;right:3px;top:2px;border:0;background:transparent;color:#777;font-size:17px;cursor:pointer;line-height:1;opacity:0}
+.tile:hover .remove,.remove:focus{opacity:1}
+.add{display:flex;gap:7px;flex-wrap:wrap}
+.add input{flex:1;min-width:130px;background:#171717;border:1px solid #353535;border-radius:5px;color:#eee;padding:11px;font-size:13px;outline:none}
+.add input:focus{border-color:#777}
+.add button{min-height:39px}
+.note{font-size:11px;line-height:1.6;color:#707070;margin-top:18px}
+.empty{color:#777;font-size:13px;padding:10px 2px}
+footer{text-align:center;color:#555;font-size:11px;margin-top:58px}
+@media(max-width:520px){.topbar{top:12px;right:12px}.settings-panel{top:58px;right:12px;width:calc(100vw - 24px)}main{padding-top:12vh}.brand{font-size:40px}.sub{margin-bottom:34px}.search button{padding:0 13px}.add button{width:100%}}
+
+.install-hint{margin:0 auto 24px;max-width:560px;padding:13px 15px;border:1px solid #383838;border-radius:6px;background:#171717;color:#bbb;font-size:12px;line-height:1.55;display:none}
+.install-hint strong{display:block;color:#eee;font-size:13px;font-weight:600;margin-bottom:4px}
+.install-hint .hint-close{float:right;border:0;background:transparent;color:#777;font-size:18px;cursor:pointer;margin:-5px -5px 0 8px}
+.install-hint .share-mark{display:inline-block;border:1px solid #666;border-radius:4px;padding:0 5px;color:#eee;font-weight:600}.privacy-warning{margin:10px 0 0;padding-top:9px;border-top:1px solid #333;color:#999}.privacy-warning strong{display:inline;color:#ccc;font-size:12px}
+</style>
+</head>
+<body>
+<main>
+  <h1 class="brand">XINC</h1>
+  <p class="sub" data-i18n="subtitle">Dein Web. Deine Startseite.</p>
+  <aside class="install-hint" id="installHint" role="status">
+    <button class="hint-close" id="closeHint" type="button" aria-label="Hinweis schließen">×</button>
+    <strong id="installTitle">XINC als App-Verknüpfung hinzufügen</strong>
+    <span id="installInstructions">Füge XINC zu deinem Startbildschirm oder deinen Lesezeichen hinzu.</span>
+    <p class="privacy-warning"><strong id="privacyTitle">Datenschutzhinweis:</strong> <span id="privacyText">Wenn du XINC direkt im Browser verwendest, kann dein Browser – abhängig von deinen Einstellungen – besuchte Seiten, Verlauf, Cookies und weitere Browserdaten speichern. Das gilt auch für externe Websites.</span></p>
+  </aside>
+  <div class="topbar"><button class="settings-toggle" id="settingsToggle" type="button" aria-label="Einstellungen" title="Einstellungen" aria-expanded="false" aria-hidden="false">⚙︎</button></div>
+  <section class="settings-panel" id="settingsPanel" aria-label="Einstellungen">
+    <h2 data-i18n="settings">EINSTELLUNGEN</h2>
+    <div class="setting-row"><div><strong data-i18n="language">Sprache</strong><small data-i18n="languageHelp">Sprache der XINC-Oberfläche.</small></div><select id="languageSetting"><option value="auto">Automatisch</option></select></div>
+    <div class="setting-row"><div><strong data-i18n="appearance">Darstellung</strong><small data-i18n="appearanceHelp">Wähle das Aussehen von XINC.</small></div><select id="themeSetting"><option value="dark">Dunkel</option><option value="light">Hell</option><option value="system">Wie Gerät</option></select></div>
+    <div class="setting-row"><div><strong data-i18n="searchEngine">Suchmaschine</strong><small data-i18n="searchEngineHelp">Wohin deine Suchanfragen weitergeleitet werden.</small></div><select id="engineSetting"><option value="duck">DuckDuckGo</option><option value="google">Google</option><option value="startpage">Startpage</option></select></div>
+    <div class="setting-row"><div><strong data-i18n="shortcuts">Shortcuts</strong><small data-i18n="shortcutsHelp">Eigene Website-Verknüpfungen auf diesem Gerät entfernen.</small></div><button class="setting-action" id="resetShortcuts" type="button"><span id="resetText">Zurücksetzen</span></button></div>
+    <div class="setting-row"><div><strong data-i18n="privacy">Datenschutz</strong><small data-i18n="privacyHelp">XINC speichert keine Suchhistorie. Browser und externe Websites können trotzdem Daten verarbeiten.</small></div><span aria-hidden="true">ⓘ</span></div>
+  </section>
+  <form class="search" id="searchForm">
+    <input id="query" type="search" placeholder="Im Web suchen oder Adresse eingeben" id="searchPlaceholder" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button type="submit"><span id="searchButtonText">Suchen</span></button>
+  </form>
+
+  <h2 id="yourShortcutsTitle">DEINE SHORTCUTS</h2>
+  <section class="shortcuts" id="shortcuts"></section>
+  <h2 id="addShortcutTitle">SHORTCUT HINZUFÜGEN</h2>
+  <form class="add" id="addForm">
+    <input id="shortcutName" maxlength="24" placeholder="Name (z. B. Wikipedia)" id="shortcutNamePlaceholder" required>
+    <input id="shortcutUrl" type="text" inputmode="url" placeholder="Adresse (z. B. wikipedia.org)" id="shortcutUrlPlaceholder" required>
+    <button type="submit"><span id="addButtonText">Hinzufügen</span></button>
+  </form>
+  <p class="note" id="noteText">Deine Shortcuts werden nur in diesem Browser auf diesem Gerät gespeichert. Sie werden nicht in ein XINC-Konto hochgeladen. Im privaten/Inkognito-Modus kann der Browser sie nach dem Schließen löschen. XINC speichert keine Suchverläufe; Suchanfragen werden an DuckDuckGo weitergeleitet. Andere Websites und dein Browser können eigene Daten verarbeiten.</p>
+  <footer>Made by Solo Developer Cansin</footer>
+</main>
+<script>
+(() => {
+  const KEY = "xinc_custom_shortcuts_v1";
+  const SETTINGS_KEY = "xinc_settings_v1";
+  const defaultSettings = {theme:"dark",engine:"duck",language:"de"};
+  let settings = (()=>{try{return {...defaultSettings,...JSON.parse(localStorage.getItem(SETTINGS_KEY)||"{}")};}catch{return {...defaultSettings};}})();
+  const saveSettings=()=>{try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));}catch{}};
+  const applyTheme=()=>{const light=settings.theme==="light"||(settings.theme==="system"&&window.matchMedia("(prefers-color-scheme: light)").matches);document.body.classList.toggle("light",light);};
+  const translations = {
+    de:{subtitle:"Dein Web. Deine Startseite.",settingsButton:"⚙ Einstellungen",settings:"EINSTELLUNGEN",language:"Sprache",languageHelp:"Über 70 Sprachen auswählbar; noch nicht vollständig übersetzte Sprachen werden derzeit auf Englisch angezeigt.",auto:"Automatisch",appearance:"Darstellung",appearanceHelp:"Wähle das Aussehen von XINC.",dark:"Dunkel",light:"Hell",system:"Wie Gerät",searchEngine:"Suchmaschine",searchEngineHelp:"Wohin deine Suchanfragen weitergeleitet werden.",shortcuts:"Shortcuts",shortcutsHelp:"Eigene Website-Verknüpfungen auf diesem Gerät entfernen.",reset:"Zurücksetzen",privacy:"Datenschutz",privacyHelp:"XINC speichert keine Suchhistorie. Browser und externe Websites können trotzdem Daten verarbeiten.",searchPlaceholder:"Im Web suchen oder Adresse eingeben",search:"Suchen",yourShortcuts:"DEINE SHORTCUTS",addShortcut:"SHORTCUT HINZUFÜGEN",namePlaceholder:"Name (z. B. Wikipedia)",urlPlaceholder:"Adresse (z. B. wikipedia.org)",add:"Hinzufügen",note:"Deine Shortcuts werden nur in diesem Browser auf diesem Gerät gespeichert. Sie werden nicht in ein XINC-Konto hochgeladen. Im privaten/Inkognito-Modus kann der Browser sie nach dem Schließen löschen. XINC speichert keine Suchverläufe; Suchanfragen werden an die ausgewählte Suchmaschine weitergeleitet. Andere Websites und dein Browser können eigene Daten verarbeiten.",privacyTitle:"Datenschutzhinweis:",privacyText:"Wenn du XINC direkt im Browser verwendest, kann dein Browser – abhängig von deinen Einstellungen – besuchte Seiten, Verlauf, Cookies und weitere Browserdaten speichern. Das gilt auch für externe Websites.",empty:"Noch keine Shortcuts. Füge unten deine Lieblingsseiten hinzu.",invalid:"Bitte gib eine gültige Website-Adresse ein.",resetConfirm:"Alle eigenen Shortcuts löschen und Standard-Shortcuts wiederherstellen?",remove:"Shortcut löschen",installIOS:"XINC zum Home-Bildschirm hinzufügen",installIOSHelp:"Öffne XINC in Safari, tippe auf „Teilen“ und wähle „Zum Home-Bildschirm“.",installAndroid:"XINC auf deinem Android-Gerät hinzufügen",installAndroidHelp:"Öffne das Browser-Menü (⋮) und wähle „App installieren“ oder „Zum Startbildschirm hinzufügen“ – je nachdem, was dein Browser anbietet.",installMobile:"XINC als Verknüpfung hinzufügen",installMobileHelp:"Öffne das Browser-Menü und suche nach „Zum Startbildschirm hinzufügen“ oder einer ähnlichen Option.",installDesktop:"XINC auf deinem PC speichern",installDesktopHelp:"Drücke Strg + D (Windows/Linux) oder ⌘ + D (Mac), um XINC als Lesezeichen zu speichern. In unterstützten Browsern kannst du im Menü auch „Installieren“ wählen."},
+    en:{subtitle:"Your web. Your homepage.",settingsButton:"⚙ Settings",settings:"SETTINGS",language:"Language",languageHelp:"Over 70 languages to choose from; languages not fully translated yet are currently shown in English.",auto:"Automatic",appearance:"Appearance",appearanceHelp:"Choose how XINC looks.",dark:"Dark",light:"Light",system:"Match device",searchEngine:"Search engine",searchEngineHelp:"Where your searches are sent.",shortcuts:"Shortcuts",shortcutsHelp:"Remove custom website shortcuts from this device.",reset:"Reset",privacy:"Privacy",privacyHelp:"XINC does not save search history. Your browser and external websites may still process data.",searchPlaceholder:"Search the web or enter an address",search:"Search",yourShortcuts:"YOUR SHORTCUTS",addShortcut:"ADD A SHORTCUT",namePlaceholder:"Name (e.g. Wikipedia)",urlPlaceholder:"Address (e.g. wikipedia.org)",add:"Add",note:"Your shortcuts are stored only in this browser on this device. They are not uploaded to a XINC account. Private/incognito mode may clear them when closed. XINC does not save search history; searches are sent to your selected search engine. Other websites and your browser may process their own data.",privacyTitle:"Privacy notice:",privacyText:"When you use XINC in a browser, that browser may store visited pages, history, cookies and other browser data depending on your settings. This also applies to external websites.",empty:"No shortcuts yet. Add your favorite websites below.",invalid:"Please enter a valid website address.",resetConfirm:"Delete all custom shortcuts and restore the defaults?",remove:"Remove shortcut",installIOS:"Add XINC to your Home Screen",installIOSHelp:"Open XINC in Safari, tap Share, then choose Add to Home Screen.",installAndroid:"Add XINC to your Android device",installAndroidHelp:"Open your browser menu (⋮) and choose Install app or Add to Home screen, depending on your browser.",installMobile:"Add XINC as a shortcut",installMobileHelp:"Open the browser menu and look for Add to Home screen or a similar option.",installDesktop:"Save XINC on your computer",installDesktopHelp:"Press Ctrl + D (Windows/Linux) or ⌘ + D (Mac) to bookmark XINC. Supported browsers may also offer an Install option."},
+    tr:{subtitle:"Web'in. Ana sayfan.",settingsButton:"⚙ Ayarlar",settings:"AYARLAR",language:"Dil",languageHelp:"70’ten fazla dil seçilebilir; henüz tam çevrilmeyen diller şimdilik İngilizce gösterilir.",auto:"Otomatik",appearance:"Görünüm",appearanceHelp:"XINC'in görünümünü seç.",dark:"Koyu",light:"Açık",system:"Cihazla aynı",searchEngine:"Arama motoru",searchEngineHelp:"Aramalarının gönderileceği yer.",shortcuts:"Kısayollar",shortcutsHelp:"Bu cihazdaki özel web sitesi kısayollarını kaldır.",reset:"Sıfırla",privacy:"Gizlilik",privacyHelp:"XINC arama geçmişini kaydetmez. Tarayıcın ve harici siteler yine de veri işleyebilir.",searchPlaceholder:"Web'de ara veya adres gir",search:"Ara",yourShortcuts:"KISAYOLLARIN",addShortcut:"KISAYOL EKLE",namePlaceholder:"Ad (ör. Wikipedia)",urlPlaceholder:"Adres (ör. wikipedia.org)",add:"Ekle",note:"Kısayolların yalnızca bu cihazdaki bu tarayıcıda saklanır. Bir XINC hesabına yüklenmez. Gizli mod kapatıldığında silinebilir. XINC arama geçmişini kaydetmez; aramalar seçtiğin arama motoruna gönderilir. Diğer siteler ve tarayıcın kendi verilerini işleyebilir.",privacyTitle:"Gizlilik bildirimi:",privacyText:"XINC'i tarayıcıda kullandığında tarayıcın ayarlarına bağlı olarak ziyaret edilen sayfaları, geçmişi, çerezleri ve diğer tarayıcı verilerini saklayabilir. Bu, harici web siteleri için de geçerlidir.",empty:"Henüz kısayol yok. Favori sitelerini aşağıdan ekle.",invalid:"Lütfen geçerli bir web sitesi adresi gir.",resetConfirm:"Tüm özel kısayollar silinsin ve varsayılanlar geri yüklensin mi?",remove:"Kısayolu sil",installIOS:"XINC'i Ana Ekrana ekle",installIOSHelp:"XINC'i Safari'de aç, Paylaş'a dokun ve Ana Ekrana Ekle'yi seç.",installAndroid:"XINC'i Android cihazına ekle",installAndroidHelp:"Tarayıcı menüsünü (⋮) aç ve varsa Uygulamayı yükle veya Ana ekrana ekle seçeneğini seç.",installMobile:"XINC'i kısayol olarak ekle",installMobileHelp:"Tarayıcı menüsünü aç ve Ana ekrana ekle benzeri bir seçenek ara.",installDesktop:"XINC'i bilgisayarına kaydet",installDesktopHelp:"XINC'i yer imlerine eklemek için Ctrl + D (Windows/Linux) veya ⌘ + D (Mac) tuşlarına bas."}
+  };
+  const languageChoices = [
+    ["af","Afrikaans"],["am","አማርኛ"],["ar","العربية"],["az","Azərbaycanca"],["be","Беларуская"],["bg","Български"],["bn","বাংলা"],["bs","Bosanski"],["ca","Català"],["cs","Čeština"],["cy","Cymraeg"],["da","Dansk"],["de","Deutsch"],["el","Ελληνικά"],["en","English"],["es","Español"],["et","Eesti"],["eu","Euskara"],["fa","فارسی"],["fi","Suomi"],["fil","Filipino"],["fr","Français"],["ga","Gaeilge"],["gl","Galego"],["gu","ગુજરાતી"],["ha","Hausa"],["he","עברית"],["hi","हिन्दी"],["hr","Hrvatski"],["hu","Magyar"],["hy","Հայերեն"],["id","Bahasa Indonesia"],["is","Íslenska"],["it","Italiano"],["ja","日本語"],["ka","ქართული"],["kk","Қазақша"],["km","ខ្មែរ"],["kn","ಕನ್ನಡ"],["ko","한국어"],["ku","Kurdî"],["lo","ລາວ"],["lt","Lietuvių"],["lv","Latviešu"],["mk","Македонски"],["ml","മലയാളം"],["mn","Монгол"],["mr","मराठी"],["ms","Bahasa Melayu"],["mt","Malti"],["my","မြန်မာ"],["ne","नेपाली"],["nl","Nederlands"],["no","Norsk"],["pa","ਪੰਜਾਬੀ"],["pl","Polski"],["ps","پښتو"],["pt","Português"],["ro","Română"],["ru","Русский"],["si","සිංහල"],["sk","Slovenčina"],["sl","Slovenščina"],["sq","Shqip"],["sr","Српски"],["sv","Svenska"],["sw","Kiswahili"],["ta","தமிழ்"],["te","తెలుగు"],["th","ไทย"],["tr","Türkçe"],["uk","Українська"],["ur","اردو"],["uz","Oʻzbekcha"],["vi","Tiếng Việt"],["xh","isiXhosa"],["yo","Yorùbá"],["zh-CN","简体中文"],["zh-TW","繁體中文"],["zu","isiZulu"]
+  ];
+  const languageSelect = document.getElementById("languageSetting");
+  languageChoices.forEach(([code,name])=>{const option=document.createElement("option");option.value=code;option.textContent=name;languageSelect.append(option);});
+  function applyLanguage(){
+    const chosen=settings.language||"de";
+    const detected=(navigator.language||"de").toLowerCase();
+    const lang=chosen==="auto"?(detected.startsWith("zh-tw")||detected.startsWith("zh-hk")?"zh-TW":detected.startsWith("zh")?"zh-CN":detected.slice(0,2)):chosen;
+    const t=translations[lang]||translations.en;
+    document.documentElement.lang=translations[lang]?lang:(lang.startsWith("zh")?lang:"en");
+    document.querySelectorAll("[data-i18n]").forEach(el=>{const key=el.dataset.i18n;if(t[key])el.textContent=t[key];});
+    const put=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
+    const attr=(id,name,value)=>{const el=document.getElementById(id);if(el)el.setAttribute(name,value);};
+    put("privacyTitle",t.privacyTitle);put("privacyText",t.privacyText);put("searchButtonText",t.search);put("yourShortcutsTitle",t.yourShortcuts);put("addShortcutTitle",t.addShortcut);put("addButtonText",t.add);put("resetText",t.reset);put("noteText",t.note);
+    attr("searchPlaceholder","placeholder",t.searchPlaceholder);attr("shortcutNamePlaceholder","placeholder",t.namePlaceholder);attr("shortcutUrlPlaceholder","placeholder",t.urlPlaceholder);
+    themeSetting.options[0].text=t.dark;themeSetting.options[1].text=t.light;themeSetting.options[2].text=t.system;
+    languageSetting.options[0].text=t.auto;
+    window.xincTranslations=t;
+    updateInstallText(t);
+    render();
+  }
+  function updateInstallText(t){
+    const title=document.getElementById("installTitle"), instructions=document.getElementById("installInstructions");
+    if(!title||!instructions)return;
+    const ua=navigator.userAgent||"", ios=/iPhone|iPad|iPod/i.test(ua), android=/Android/i.test(ua), mobile=ios||android||/Mobile/i.test(ua);
+    if(ios){title.textContent=t.installIOS;instructions.textContent=t.installIOSHelp;}
+    else if(android){title.textContent=t.installAndroid;instructions.textContent=t.installAndroidHelp;}
+    else if(mobile){title.textContent=t.installMobile;instructions.textContent=t.installMobileHelp;}
+    else{title.textContent=t.installDesktop;instructions.textContent=t.installDesktopHelp;}
+  }
+  const defaults = [
+    {name:"DuckDuckGo",url:"https://duckduckgo.com"},
+    {name:"Wikipedia",url:"https://wikipedia.org"},
+    {name:"Startpage",url:"https://www.startpage.com"}
+  ];
+  const list = document.getElementById("shortcuts");
+  const read = () => {
+    try {
+      const value = JSON.parse(localStorage.getItem(KEY));
+      return Array.isArray(value) ? value.filter(x => x && typeof x.name==="string" && typeof x.url==="string") : defaults;
+    } catch { return defaults; }
+  };
+  let shortcuts = read();
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(shortcuts)); } catch {} };
+  const safeUrl = raw => {
+    let value = raw.trim();
+    if (!/^https?:\/\//i.test(value)) value = "https://" + value;
+    const parsed = new URL(value);
+    if (!["http:","https:"].includes(parsed.protocol)) throw new Error("Ungültige Adresse");
+    return parsed.href;
+  };
+  function render(){
+    list.replaceChildren();
+    if (!shortcuts.length) {
+      const p=document.createElement("p"); p.className="empty"; p.textContent=(window.xincTranslations||translations.de).empty; list.append(p); return;
+    }
+    shortcuts.forEach((item,index)=>{
+      const a=document.createElement("a"); a.className="tile"; a.href=item.url; a.target="_blank"; a.rel="noopener noreferrer";
+      const symbol=document.createElement("span"); symbol.className="symbol";
+      const fallback=document.createElement("span"); fallback.className="fallback"; fallback.textContent=(item.name.trim()[0]||"W").toUpperCase();
+      const img=document.createElement("img"); img.alt=""; img.loading="lazy"; img.referrerPolicy="no-referrer";
+      try {
+        const host=new URL(item.url).hostname;
+        img.src="https://www.google.com/s2/favicons?domain="+encodeURIComponent(host)+"&sz=64";
+        img.addEventListener("error",()=>{img.remove();symbol.append(fallback);},{once:true});
+        img.addEventListener("load",()=>{if(!img.naturalWidth){img.remove();symbol.append(fallback);}},{once:true});
+        symbol.append(img);
+      } catch { symbol.append(fallback); }
+      const label=document.createElement("span"); label.textContent=item.name;
+      const remove=document.createElement("button"); remove.className="remove"; remove.type="button"; remove.textContent="×"; remove.title=(window.xincTranslations||translations.de).remove; remove.setAttribute("aria-label",item.name+" löschen");
+      remove.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();shortcuts.splice(index,1);save();render();});
+      a.append(remove,symbol,label); list.append(a);
+    });
+  }
+  document.getElementById("addForm").addEventListener("submit",event=>{
+    event.preventDefault();
+    const name=document.getElementById("shortcutName").value.trim();
+    const raw=document.getElementById("shortcutUrl").value;
+    if(!name||!raw)return;
+    try{
+      const url=safeUrl(raw);
+      shortcuts.push({name,url}); save(); render(); event.target.reset();
+    }catch{alert((window.xincTranslations||translations.de).invalid);}
+  });
+  const settingsPanel=document.getElementById("settingsPanel");
+  const settingsToggle=document.getElementById("settingsToggle");
+  settingsToggle.addEventListener("click",()=>{const open=settingsPanel.classList.toggle("open");settingsToggle.setAttribute("aria-expanded",String(open));});
+  const themeSetting=document.getElementById("themeSetting");
+  const engineSetting=document.getElementById("engineSetting");
+  const languageSetting=document.getElementById("languageSetting");
+  themeSetting.value=settings.theme; engineSetting.value=settings.engine; languageSetting.value=settings.language||"de"; applyTheme();
+  applyLanguage();
+  themeSetting.addEventListener("change",()=>{settings.theme=themeSetting.value;saveSettings();applyTheme();});
+  engineSetting.addEventListener("change",()=>{settings.engine=engineSetting.value;saveSettings();});
+  languageSetting.addEventListener("change",()=>{settings.language=languageSetting.value;saveSettings();applyLanguage();});
+  document.getElementById("resetShortcuts").addEventListener("click",()=>{if(confirm((window.xincTranslations||translations.de).resetConfirm)){shortcuts=defaults.map(x=>({...x}));save();render();}});
+  document.getElementById("searchForm").addEventListener("submit",event=>{
+    event.preventDefault();
+    const q=document.getElementById("query").value.trim();
+    if(!q)return;
+    let target;
+    const engines={duck:"https://duckduckgo.com/?q=",google:"https://www.google.com/search?q=",startpage:"https://www.startpage.com/sp/search?query="};
+    try{target=safeUrl(q);}catch{target=engines[settings.engine]+encodeURIComponent(q);}
+    if(!/^[a-z][a-z0-9+.-]*:\/\//i.test(q) && !q.includes(".") && !q.includes(" ")) target=engines[settings.engine]+encodeURIComponent(q);
+    window.location.href=target;
+    document.getElementById("query").value="";
+  });
+  render();
+
+  const isStandalone = window.matchMedia("(display-mode: standalone)").matches ||
+                       window.navigator.standalone === true;
+  const hint = document.getElementById("installHint");
+  const ua = navigator.userAgent || "";
+  const isIOS = /iPhone|iPad|iPod/i.test(ua);
+  const isAndroid = /Android/i.test(ua);
+  const isMobile = isIOS || isAndroid || /Mobile/i.test(ua);
+
+
+  if (!isStandalone && !sessionStorage.getItem("xinc_hint_closed")) {
+    hint.style.display = "block";
+  }
+  document.getElementById("closeHint").addEventListener("click", () => {
+    hint.style.display = "none";
+    try { sessionStorage.setItem("xinc_hint_closed", "1"); } catch {}
+  });
+})();
+</script>
+</body>
+</html>
