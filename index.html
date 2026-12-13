@@ -33,12 +33,23 @@ h2{font-size:11px;letter-spacing:.13em;font-weight:600;color:#777;margin:38px 0 
 .empty{color:#777;font-size:13px;padding:10px 2px}
 footer{text-align:center;color:#555;font-size:11px;margin-top:58px}
 @media(max-width:520px){main{padding-top:12vh}.brand{font-size:40px}.sub{margin-bottom:34px}.search button{padding:0 13px}.add button{width:100%}}
+
+.install-hint{margin:0 auto 24px;max-width:560px;padding:13px 15px;border:1px solid #383838;border-radius:6px;background:#171717;color:#bbb;font-size:12px;line-height:1.55;display:none}
+.install-hint strong{display:block;color:#eee;font-size:13px;font-weight:600;margin-bottom:4px}
+.install-hint .hint-close{float:right;border:0;background:transparent;color:#777;font-size:18px;cursor:pointer;margin:-5px -5px 0 8px}
+.install-hint .share-mark{display:inline-block;border:1px solid #666;border-radius:4px;padding:0 5px;color:#eee;font-weight:600}.privacy-warning{margin:10px 0 0;padding-top:9px;border-top:1px solid #333;color:#999}.privacy-warning strong{display:inline;color:#ccc;font-size:12px}
 </style>
 </head>
 <body>
 <main>
   <h1 class="brand">XINC</h1>
   <p class="sub">Dein Web. Deine Startseite.</p>
+  <aside class="install-hint" id="installHint" role="status">
+    <button class="hint-close" id="closeHint" type="button" aria-label="Hinweis schließen">×</button>
+    <strong id="installTitle">XINC als App-Verknüpfung hinzufügen</strong>
+    <span id="installInstructions">Füge XINC zu deinem Startbildschirm oder deinen Lesezeichen hinzu.</span>
+    <p class="privacy-warning"><strong>Datenschutzhinweis:</strong> Wenn du XINC direkt im Browser verwendest, kann dein Browser – abhängig von deinen Einstellungen – besuchte Seiten, Verlauf, Cookies und weitere Browserdaten speichern. Das gilt auch für externe Websites.</p>
+  </aside>
   <form class="search" id="searchForm">
     <input id="query" type="search" placeholder="Im Web suchen oder Adresse eingeben" autocomplete="off" autocapitalize="off" spellcheck="false">
     <button type="submit">Suchen</button>
@@ -114,6 +125,38 @@ footer{text-align:center;color:#555;font-size:11px;margin-top:58px}
     document.getElementById("query").value="";
   });
   render();
+
+  const isStandalone = window.matchMedia("(display-mode: standalone)").matches ||
+                       window.navigator.standalone === true;
+  const hint = document.getElementById("installHint");
+  const ua = navigator.userAgent || "";
+  const isIOS = /iPhone|iPad|iPod/i.test(ua);
+  const isAndroid = /Android/i.test(ua);
+  const isMobile = isIOS || isAndroid || /Mobile/i.test(ua);
+  const title = document.getElementById("installTitle");
+  const instructions = document.getElementById("installInstructions");
+
+  if (isIOS) {
+    title.textContent = "XINC zum Home-Bildschirm hinzufügen";
+    instructions.textContent = 'Öffne XINC in Safari, tippe auf „Teilen“ und wähle „Zum Home-Bildschirm“.';
+  } else if (isAndroid) {
+    title.textContent = "XINC auf deinem Android-Gerät hinzufügen";
+    instructions.textContent = 'Öffne das Browser-Menü (⋮) und wähle „App installieren“ oder „Zum Startbildschirm hinzufügen“ – je nachdem, was dein Browser anbietet.';
+  } else if (isMobile) {
+    title.textContent = "XINC als Verknüpfung hinzufügen";
+    instructions.textContent = 'Öffne das Browser-Menü und suche nach „Zum Startbildschirm hinzufügen“ oder einer ähnlichen Option.';
+  } else {
+    title.textContent = "XINC auf deinem PC speichern";
+    instructions.textContent = 'Drücke Strg + D (Windows/Linux) oder ⌘ + D (Mac), um XINC als Lesezeichen zu speichern. In unterstützten Browsern kannst du im Menü auch „Installieren“ oder „Diese Seite als App installieren“ wählen.';
+  }
+
+  if (!isStandalone && !sessionStorage.getItem("xinc_hint_closed")) {
+    hint.style.display = "block";
+  }
+  document.getElementById("closeHint").addEventListener("click", () => {
+    hint.style.display = "none";
+    try { sessionStorage.setItem("xinc_hint_closed", "1"); } catch {}
+  });
 })();
 </script>
 </body>
