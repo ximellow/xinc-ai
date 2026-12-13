@@ -8,8 +8,24 @@
 <style>
 :root{color-scheme:dark;--bg:#101010;--panel:#181818;--line:#303030;--muted:#888;--text:#eee;--accent:#ddd}
 body.light{color-scheme:light;--bg:#f5f5f5;--panel:#fff;--line:#d5d5d5;--muted:#777;--text:#171717;--accent:#222}
+/* XINC background skins */
+body[data-skin="midnight"]{--page-bg:radial-gradient(ellipse at 50% -20%,#252a35 0%,#101114 58%);--panel:#191c23;--line:#343945;--accent:#c8d2e5}
+body[data-skin="ocean"]{--page-bg:radial-gradient(ellipse at 15% 0%,#123b55 0%,#071721 58%,#050d13 100%);--panel:#102432;--line:#285064;--accent:#72d5f5}
+body[data-skin="forest"]{--page-bg:radial-gradient(ellipse at 80% 0%,#254b36 0%,#101d16 58%,#09110c 100%);--panel:#17271d;--line:#355743;--accent:#9ce0ad}
+body[data-skin="sunset"]{--page-bg:radial-gradient(ellipse at 80% 0%,#653b35 0%,#271b25 50%,#100f18 100%);--panel:#2a2028;--line:#62434a;--accent:#ffb58f}
+body[data-skin="violet"]{--page-bg:radial-gradient(ellipse at 20% 0%,#45336d 0%,#1b172b 55%,#0e0d16 100%);--panel:#211c32;--line:#4b4168;--accent:#c6a9ff}
+body[data-skin="rose"]{--page-bg:radial-gradient(ellipse at 80% 0%,#63384d 0%,#281a27 55%,#110f15 100%);--panel:#2b202a;--line:#604454;--accent:#ffb4d2}
+body[data-skin="graphite"]{--page-bg:linear-gradient(145deg,#242629,#101113 65%);--panel:#1b1d20;--line:#3a3d42;--accent:#e0e0e0}
+body[data-skin="light"]{--page-bg:linear-gradient(145deg,#fff,#e8edf4);--panel:#fff;--line:#d5dbe4;--accent:#26364b}
+body.light{--page-bg:linear-gradient(145deg,#fff,#e8edf4)}
+body[data-skin="light"]{color-scheme:light;--bg:#f5f5f5;--text:#171717;--muted:#777}
+body[data-skin="light"] .search,body[data-skin="light"] .add input{background:#fff;border-color:#ccc;color:#171717}
+body[data-skin="light"] .search input{color:#171717}
+body[data-skin="light"] .tile{color:#333}
+body[data-skin="light"] .tile:hover{background:#eee;border-color:#ddd}
+body[data-skin="light"] .symbol{background:#eee;border-color:#ccc;color:#222}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{margin:0;min-height:100vh;background:var(--page-bg,var(--bg));color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;transition:background .25s ease,color .25s ease}
 main{width:min(820px,92vw);margin:0 auto;padding:15vh 0 42px}
 .brand{text-align:center;font-size:46px;font-weight:650;letter-spacing:.22em;margin:0 0 8px}
 .sub{text-align:center;color:#777;font-size:13px;margin:0 0 42px}
@@ -115,6 +131,7 @@ footer{text-align:center;color:#555;font-size:11px;margin-top:58px}
     <h2 data-i18n="settings">EINSTELLUNGEN</h2>
     <div class="setting-row"><div><strong data-i18n="language">Sprache</strong><small data-i18n="languageHelp">Sprache der XINC-Oberfläche.</small></div><select id="languageSetting"><option value="auto">Automatisch</option></select></div>
     <div class="setting-row"><div><strong data-i18n="appearance">Darstellung</strong><small data-i18n="appearanceHelp">Wähle das Aussehen von XINC.</small></div><select id="themeSetting"><option value="dark">Dunkel</option><option value="light">Hell</option><option value="system">Wie Gerät</option></select></div>
+    <div class="setting-row"><div><strong>Hintergrund / Skin</strong><small>Wähle einen eigenen XINC-Hintergrund.</small></div><select id="skinSetting"><option value="midnight">Midnight</option><option value="ocean">Ocean</option><option value="forest">Forest</option><option value="sunset">Sunset</option><option value="violet">Violet</option><option value="rose">Rose</option><option value="graphite">Graphite</option><option value="light">Cloud</option></select></div>
     <div class="setting-row"><div><strong data-i18n="searchEngine">Suchmaschine</strong><small data-i18n="searchEngineHelp">Wohin deine Suchanfragen weitergeleitet werden.</small></div><select id="engineSetting"><option value="duck">DuckDuckGo</option><option value="google">Google</option><option value="startpage">Startpage</option></select></div>
     <div class="setting-row"><div><strong data-i18n="shortcuts">Shortcuts</strong><small data-i18n="shortcutsHelp">Eigene Website-Verknüpfungen auf diesem Gerät entfernen.</small></div><button class="setting-action" id="resetShortcuts" type="button"><span id="resetText">Zurücksetzen</span></button></div>
     <div class="setting-row"><div><strong data-i18n="privacy">Datenschutz</strong><small data-i18n="privacyHelp">XINC speichert keine Suchhistorie. Browser und externe Websites können trotzdem Daten verarbeiten.</small></div><span aria-hidden="true">ⓘ</span></div>
@@ -160,10 +177,10 @@ footer{text-align:center;color:#555;font-size:11px;margin-top:58px}
   };
   const KEY = "xinc_custom_shortcuts_v1";
   const SETTINGS_KEY = "xinc_settings_v1";
-  const defaultSettings = {theme:"dark",engine:"duck",language:"de"};
+  const defaultSettings = {theme:"dark",skin:"midnight",engine:"duck",language:"de"};
   let settings = (()=>{try{return {...defaultSettings,...JSON.parse(localStorage.getItem(SETTINGS_KEY)||"{}")};}catch{return {...defaultSettings};}})();
   const saveSettings=()=>{try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));}catch{};scheduleCloudSave();};
-  const applyTheme=()=>{const light=settings.theme==="light"||(settings.theme==="system"&&window.matchMedia("(prefers-color-scheme: light)").matches);document.body.classList.toggle("light",light);};
+  const applyTheme=()=>{const light=settings.theme==="light"||(settings.theme==="system"&&window.matchMedia("(prefers-color-scheme: light)").matches);document.body.classList.toggle("light",light);document.body.dataset.skin=settings.skin||"midnight";};
   const translations = {
     de:{subtitle:"Dein Web. Deine Startseite.",settingsButton:"⚙ Einstellungen",settings:"EINSTELLUNGEN",language:"Sprache",languageHelp:"Deutsch, Englisch und Türkisch sind vollständig verfügbar.",auto:"Automatisch",appearance:"Darstellung",appearanceHelp:"Wähle das Aussehen von XINC.",dark:"Dunkel",light:"Hell",system:"Wie Gerät",searchEngine:"Suchmaschine",searchEngineHelp:"Wohin deine Suchanfragen weitergeleitet werden.",shortcuts:"Shortcuts",shortcutsHelp:"Eigene Website-Verknüpfungen auf diesem Gerät entfernen.",reset:"Zurücksetzen",privacy:"Datenschutz",privacyHelp:"XINC speichert keine Suchhistorie. Browser und externe Websites können trotzdem Daten verarbeiten.",searchPlaceholder:"Im Web suchen oder Adresse eingeben",search:"Suchen",yourShortcuts:"DEINE SHORTCUTS",addShortcut:"SHORTCUT HINZUFÜGEN",namePlaceholder:"Name (z. B. Wikipedia)",urlPlaceholder:"Adresse (z. B. wikipedia.org)",add:"Hinzufügen",note:"Deine Shortcuts werden nur in diesem Browser auf diesem Gerät gespeichert. Sie werden nicht in ein XINC-Konto hochgeladen. Im privaten/Inkognito-Modus kann der Browser sie nach dem Schließen löschen. XINC speichert keine Suchverläufe; Suchanfragen werden an die ausgewählte Suchmaschine weitergeleitet. Andere Websites und dein Browser können eigene Daten verarbeiten.",privacyTitle:"Datenschutzhinweis:",privacyText:"Wenn du XINC direkt im Browser verwendest, kann dein Browser – abhängig von deinen Einstellungen – besuchte Seiten, Verlauf, Cookies und weitere Browserdaten speichern. Das gilt auch für externe Websites.",empty:"Noch keine Shortcuts. Füge unten deine Lieblingsseiten hinzu.",invalid:"Bitte gib eine gültige Website-Adresse ein.",resetConfirm:"Alle eigenen Shortcuts löschen und Standard-Shortcuts wiederherstellen?",remove:"Shortcut löschen",installIOS:"XINC zum Home-Bildschirm hinzufügen",installIOSHelp:"Öffne XINC in Safari, tippe auf „Teilen“ und wähle „Zum Home-Bildschirm“.",installAndroid:"XINC auf deinem Android-Gerät hinzufügen",installAndroidHelp:"Öffne das Browser-Menü (⋮) und wähle „App installieren“ oder „Zum Startbildschirm hinzufügen“ – je nachdem, was dein Browser anbietet.",installMobile:"XINC als Verknüpfung hinzufügen",installMobileHelp:"Öffne das Browser-Menü und suche nach „Zum Startbildschirm hinzufügen“ oder einer ähnlichen Option.",installDesktop:"XINC auf deinem PC speichern",installDesktopHelp:"Drücke Strg + D (Windows/Linux) oder ⌘ + D (Mac), um XINC als Lesezeichen zu speichern. In unterstützten Browsern kannst du im Menü auch „Installieren“ wählen."},
     en:{subtitle:"Your web. Your homepage.",settingsButton:"⚙ Settings",settings:"SETTINGS",language:"Language",languageHelp:"German, English and Turkish are fully available.",auto:"Automatic",appearance:"Appearance",appearanceHelp:"Choose how XINC looks.",dark:"Dark",light:"Light",system:"Match device",searchEngine:"Search engine",searchEngineHelp:"Where your searches are sent.",shortcuts:"Shortcuts",shortcutsHelp:"Remove custom website shortcuts from this device.",reset:"Reset",privacy:"Privacy",privacyHelp:"XINC does not save search history. Your browser and external websites may still process data.",searchPlaceholder:"Search the web or enter an address",search:"Search",yourShortcuts:"YOUR SHORTCUTS",addShortcut:"ADD A SHORTCUT",namePlaceholder:"Name (e.g. Wikipedia)",urlPlaceholder:"Address (e.g. wikipedia.org)",add:"Add",note:"Your shortcuts are stored only in this browser on this device. They are not uploaded to a XINC account. Private/incognito mode may clear them when closed. XINC does not save search history; searches are sent to your selected search engine. Other websites and your browser may process their own data.",privacyTitle:"Privacy notice:",privacyText:"When you use XINC in a browser, that browser may store visited pages, history, cookies and other browser data depending on your settings. This also applies to external websites.",empty:"No shortcuts yet. Add your favorite websites below.",invalid:"Please enter a valid website address.",resetConfirm:"Delete all custom shortcuts and restore the defaults?",remove:"Remove shortcut",installIOS:"Add XINC to your Home Screen",installIOSHelp:"Open XINC in Safari, tap Share, then choose Add to Home Screen.",installAndroid:"Add XINC to your Android device",installAndroidHelp:"Open your browser menu (⋮) and choose Install app or Add to Home screen, depending on your browser.",installMobile:"Add XINC as a shortcut",installMobileHelp:"Open the browser menu and look for Add to Home screen or a similar option.",installDesktop:"Save XINC on your computer",installDesktopHelp:"Press Ctrl + D (Windows/Linux) or ⌘ + D (Mac) to bookmark XINC. Supported browsers may also offer an Install option."},
@@ -229,7 +246,7 @@ footer{text-align:center;color:#555;font-size:11px;margin-top:58px}
     if(error){console.warn("XINC cloud load:",error.message);return;}
     if(data){
       if(Array.isArray(data.shortcuts)){shortcuts=data.shortcuts.filter(x=>x&&typeof x.name==="string"&&typeof x.url==="string");try{localStorage.setItem(KEY,JSON.stringify(shortcuts));}catch{}}
-      if(data.settings&&typeof data.settings==="object"){settings={...settings,...data.settings};try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));}catch{};themeSetting.value=settings.theme||"dark";engineSetting.value=settings.engine||"duck";languageSetting.value=settings.language||"de";applyTheme();applyLanguage();}
+      if(data.settings&&typeof data.settings==="object"){settings={...settings,...data.settings};try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));}catch{};themeSetting.value=settings.theme||"dark";document.getElementById("skinSetting").value=settings.skin||"midnight";engineSetting.value=settings.engine||"duck";languageSetting.value=settings.language||"de";applyTheme();applyLanguage();}
       render();
     } else { scheduleCloudSave(); }
   }
@@ -296,9 +313,10 @@ footer{text-align:center;color:#555;font-size:11px;margin-top:58px}
   const themeSetting=document.getElementById("themeSetting");
   const engineSetting=document.getElementById("engineSetting");
   const languageSetting=document.getElementById("languageSetting");
-  themeSetting.value=settings.theme; engineSetting.value=settings.engine; languageSetting.value=settings.language||"de"; applyTheme();
+  themeSetting.value=settings.theme; document.getElementById("skinSetting").value=settings.skin||"midnight"; engineSetting.value=settings.engine; languageSetting.value=settings.language||"de"; applyTheme();
   applyLanguage();
   themeSetting.addEventListener("change",()=>{settings.theme=themeSetting.value;saveSettings();applyTheme();});
+  document.getElementById("skinSetting").addEventListener("change",e=>{settings.skin=e.target.value;saveSettings();applyTheme();});
   engineSetting.addEventListener("change",()=>{settings.engine=engineSetting.value;saveSettings();});
   languageSetting.addEventListener("change",()=>{settings.language=languageSetting.value;saveSettings();applyLanguage();});
   document.getElementById("resetShortcuts").addEventListener("click",()=>{if(confirm((window.xincTranslations||translations.de).resetConfirm)){shortcuts=defaults.map(x=>({...x}));save();render();}});
