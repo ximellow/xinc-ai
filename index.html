@@ -55,6 +55,26 @@ h2{font-size:11px;letter-spacing:.13em;font-weight:600;color:#777;margin:38px 0 
 footer{text-align:center;color:#555;font-size:11px;margin-top:58px}
 @media(max-width:520px){.topbar{top:12px;right:12px}.settings-panel{top:58px;right:12px;width:calc(100vw - 24px)}main{padding-top:12vh}.brand{font-size:40px}.sub{margin-bottom:34px}.search button{padding:0 13px}.add button{width:100%}}
 
+
+.account-area{display:flex;justify-content:center;margin:-22px 0 24px}
+.account-button{border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--text);padding:9px 15px;font-size:13px;cursor:pointer}
+.account-button:hover{background:var(--panel)}
+.auth-backdrop{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.58);display:none;align-items:center;justify-content:center;padding:18px}
+.auth-backdrop.open{display:flex}
+.auth-card{width:min(390px,100%);background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:22px;box-shadow:0 20px 70px rgba(0,0,0,.35)}
+.auth-card h2{margin:0 0 7px;font-size:18px;letter-spacing:0;color:var(--text)}
+.auth-card p{margin:0 0 18px;color:var(--muted);font-size:12px;line-height:1.5}
+.auth-card input{width:100%;margin:6px 0;padding:12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--text);font:inherit;font-size:14px;outline:none}
+.auth-card input:focus{border-color:#888}
+.auth-actions{display:flex;gap:8px;margin-top:12px}
+.auth-actions button{flex:1;padding:11px;border:1px solid var(--line);border-radius:6px;background:var(--text);color:var(--bg);font-size:13px;cursor:pointer}
+.auth-actions button.secondary{background:transparent;color:var(--text)}
+.auth-links{display:flex;justify-content:space-between;gap:10px;margin-top:14px}
+.auth-links button{border:0;background:transparent;color:var(--muted);font-size:12px;text-decoration:underline;cursor:pointer;padding:4px}
+.auth-close{float:right;border:0;background:transparent;color:var(--muted);font-size:22px;cursor:pointer;margin:-8px -5px 0 0}
+.auth-status{min-height:18px;margin-top:12px!important;color:var(--text)!important}
+.auth-email-note{font-size:11px!important;margin-top:12px!important}
+
 .install-hint{margin:0 auto 24px;max-width:560px;padding:13px 15px;border:1px solid #383838;border-radius:6px;background:#171717;color:#bbb;font-size:12px;line-height:1.55;display:none}
 .install-hint strong{display:block;color:#eee;font-size:13px;font-weight:600;margin-bottom:4px}
 .install-hint .hint-close{float:right;border:0;background:transparent;color:#777;font-size:18px;cursor:pointer;margin:-5px -5px 0 8px}
@@ -65,6 +85,22 @@ footer{text-align:center;color:#555;font-size:11px;margin-top:58px}
 <main>
   <h1 class="brand">XINC</h1>
   <p class="sub" data-i18n="subtitle">Dein Web. Deine Startseite.</p>
+  <div class="account-area"><button class="account-button" id="accountButton" type="button">Anmelden</button></div>
+  <div class="auth-backdrop" id="authBackdrop" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <section class="auth-card">
+      <button class="auth-close" id="authClose" type="button" aria-label="Schließen">×</button>
+      <h2 id="authTitle">Bei XINC anmelden</h2>
+      <p id="authDescription">Melde dich an oder erstelle deinen kostenlosen XINC-Account.</p>
+      <form id="authForm">
+        <input id="authEmail" type="email" autocomplete="email" placeholder="E-Mail-Adresse" required>
+        <input id="authPassword" type="password" autocomplete="current-password" placeholder="Passwort (mind. 6 Zeichen)" minlength="6" required>
+        <div class="auth-actions"><button id="authSubmit" type="submit">Anmelden</button><button class="secondary" id="authSwitch" type="button">Account erstellen</button></div>
+      </form>
+      <div class="auth-links"><button id="authReset" type="button">Passwort vergessen?</button><button id="authLogout" type="button" hidden>Abmelden</button></div>
+      <p class="auth-status" id="authStatus" role="status"></p>
+      <p class="auth-email-note">Deine E-Mail wird für die Anmeldung verwendet. Verwende ein eigenes Passwort, das du sonst nirgendwo nutzt.</p>
+    </section>
+  </div>
   <aside class="install-hint" id="installHint" role="status">
     <button class="hint-close" id="closeHint" type="button" aria-label="Hinweis schließen">×</button>
     <strong id="installTitle">XINC als App-Verknüpfung hinzufügen</strong>
@@ -96,13 +132,34 @@ footer{text-align:center;color:#555;font-size:11px;margin-top:58px}
   <p class="note" id="noteText">Deine Shortcuts werden nur in diesem Browser auf diesem Gerät gespeichert. Sie werden nicht in ein XINC-Konto hochgeladen. Im privaten/Inkognito-Modus kann der Browser sie nach dem Schließen löschen. XINC speichert keine Suchverläufe; Suchanfragen werden an DuckDuckGo weitergeleitet. Andere Websites und dein Browser können eigene Daten verarbeiten.</p>
   <footer>Made by Solo Developer Cansin</footer>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (() => {
+  // Add your Supabase Project URL and anon/public key here after creating the project.
+  const SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
+  const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_PUBLIC_KEY";
+  let supabaseClient = null;
+  let currentUser = null;
+  let syncTimer = null;
+  const accountButton = document.getElementById("accountButton");
+  const authBackdrop = document.getElementById("authBackdrop");
+  const authForm = document.getElementById("authForm");
+  const authStatus = document.getElementById("authStatus");
+  let authMode = "login";
+  const authText = (key) => {
+    const lang = (settings?.language && settings.language !== "auto" ? settings.language : (navigator.language||"de").slice(0,2));
+    const words = {
+      de:{login:"Anmelden",signup:"Account erstellen",logout:"Abmelden",titleLogin:"Bei XINC anmelden",titleSignup:"XINC-Account erstellen",desc:"Melde dich an oder erstelle deinen kostenlosen XINC-Account.",email:"E-Mail-Adresse",password:"Passwort (mind. 6 Zeichen)",forgot:"Passwort vergessen?",working:"Bitte warten …",signedOut:"Du bist abgemeldet.",needConfig:"Supabase ist noch nicht verbunden. Trage zuerst Projekt-URL und anon/public key in der Datei ein.",resetSent:"Falls ein Account existiert, wurde eine E-Mail zum Zurücksetzen gesendet.",checkMail:"Bitte bestätige deine E-Mail über den Link in deinem Postfach.",syncError:"Anmeldung erfolgreich, aber die Synchronisierung hat nicht geklappt.",account:"Account"},
+      en:{login:"Log in",signup:"Create account",logout:"Log out",titleLogin:"Log in to XINC",titleSignup:"Create a XINC account",desc:"Log in or create your free XINC account.",email:"Email address",password:"Password (at least 6 characters)",forgot:"Forgot password?",working:"Please wait …",signedOut:"You are logged out.",needConfig:"Supabase is not connected yet. Add your project URL and anon/public key in the file first.",resetSent:"If an account exists, a password reset email has been sent.",checkMail:"Please confirm your email using the link in your inbox.",syncError:"Signed in, but syncing did not work.",account:"Account"},
+      tr:{login:"Giriş yap",signup:"Hesap oluştur",logout:"Çıkış yap",titleLogin:"XINC'e giriş yap",titleSignup:"XINC hesabı oluştur",desc:"Giriş yap veya ücretsiz XINC hesabını oluştur.",email:"E-posta adresi",password:"Şifre (en az 6 karakter)",forgot:"Şifreni mi unuttun?",working:"Lütfen bekle …",signedOut:"Çıkış yaptın.",needConfig:"Supabase henüz bağlanmadı. Önce dosyaya proje URL'sini ve anon/public anahtarını ekle.",resetSent:"Bir hesap varsa şifre sıfırlama e-postası gönderildi.",checkMail:"Lütfen gelen kutundaki bağlantıyla e-postanı doğrula.",syncError:"Giriş yapıldı ancak eşitleme başarısız oldu.",account:"Hesap"}
+    };
+    return (words[lang]||words.en)[key] || words.en[key] || key;
+  };
   const KEY = "xinc_custom_shortcuts_v1";
   const SETTINGS_KEY = "xinc_settings_v1";
   const defaultSettings = {theme:"dark",engine:"duck",language:"de"};
   let settings = (()=>{try{return {...defaultSettings,...JSON.parse(localStorage.getItem(SETTINGS_KEY)||"{}")};}catch{return {...defaultSettings};}})();
-  const saveSettings=()=>{try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));}catch{}};
+  const saveSettings=()=>{try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));}catch{};scheduleCloudSave();};
   const applyTheme=()=>{const light=settings.theme==="light"||(settings.theme==="system"&&window.matchMedia("(prefers-color-scheme: light)").matches);document.body.classList.toggle("light",light);};
   const translations = {
     de:{subtitle:"Dein Web. Deine Startseite.",settingsButton:"⚙ Einstellungen",settings:"EINSTELLUNGEN",language:"Sprache",languageHelp:"Deutsch, Englisch und Türkisch sind vollständig verfügbar.",auto:"Automatisch",appearance:"Darstellung",appearanceHelp:"Wähle das Aussehen von XINC.",dark:"Dunkel",light:"Hell",system:"Wie Gerät",searchEngine:"Suchmaschine",searchEngineHelp:"Wohin deine Suchanfragen weitergeleitet werden.",shortcuts:"Shortcuts",shortcutsHelp:"Eigene Website-Verknüpfungen auf diesem Gerät entfernen.",reset:"Zurücksetzen",privacy:"Datenschutz",privacyHelp:"XINC speichert keine Suchhistorie. Browser und externe Websites können trotzdem Daten verarbeiten.",searchPlaceholder:"Im Web suchen oder Adresse eingeben",search:"Suchen",yourShortcuts:"DEINE SHORTCUTS",addShortcut:"SHORTCUT HINZUFÜGEN",namePlaceholder:"Name (z. B. Wikipedia)",urlPlaceholder:"Adresse (z. B. wikipedia.org)",add:"Hinzufügen",note:"Deine Shortcuts werden nur in diesem Browser auf diesem Gerät gespeichert. Sie werden nicht in ein XINC-Konto hochgeladen. Im privaten/Inkognito-Modus kann der Browser sie nach dem Schließen löschen. XINC speichert keine Suchverläufe; Suchanfragen werden an die ausgewählte Suchmaschine weitergeleitet. Andere Websites und dein Browser können eigene Daten verarbeiten.",privacyTitle:"Datenschutzhinweis:",privacyText:"Wenn du XINC direkt im Browser verwendest, kann dein Browser – abhängig von deinen Einstellungen – besuchte Seiten, Verlauf, Cookies und weitere Browserdaten speichern. Das gilt auch für externe Websites.",empty:"Noch keine Shortcuts. Füge unten deine Lieblingsseiten hinzu.",invalid:"Bitte gib eine gültige Website-Adresse ein.",resetConfirm:"Alle eigenen Shortcuts löschen und Standard-Shortcuts wiederherstellen?",remove:"Shortcut löschen",installIOS:"XINC zum Home-Bildschirm hinzufügen",installIOSHelp:"Öffne XINC in Safari, tippe auf „Teilen“ und wähle „Zum Home-Bildschirm“.",installAndroid:"XINC auf deinem Android-Gerät hinzufügen",installAndroidHelp:"Öffne das Browser-Menü (⋮) und wähle „App installieren“ oder „Zum Startbildschirm hinzufügen“ – je nachdem, was dein Browser anbietet.",installMobile:"XINC als Verknüpfung hinzufügen",installMobileHelp:"Öffne das Browser-Menü und suche nach „Zum Startbildschirm hinzufügen“ oder einer ähnlichen Option.",installDesktop:"XINC auf deinem PC speichern",installDesktopHelp:"Drücke Strg + D (Windows/Linux) oder ⌘ + D (Mac), um XINC als Lesezeichen zu speichern. In unterstützten Browsern kannst du im Menü auch „Installieren“ wählen."},
@@ -154,7 +211,42 @@ footer{text-align:center;color:#555;font-size:11px;margin-top:58px}
     } catch { return defaults; }
   };
   let shortcuts = read();
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(shortcuts)); } catch {} };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(shortcuts)); } catch {}; scheduleCloudSave(); };
+  function scheduleCloudSave(){
+    if(!currentUser || !supabaseClient) return;
+    clearTimeout(syncTimer);
+    syncTimer=setTimeout(async()=>{
+      const {error}=await supabaseClient.from("xinc_user_data").upsert({user_id:currentUser.id,shortcuts,settings,updated_at:new Date().toISOString()},{onConflict:"user_id"});
+      if(error) console.warn("XINC cloud sync:",error.message);
+    },500);
+  }
+  async function loadCloudData(){
+    if(!currentUser || !supabaseClient) return;
+    const {data,error}=await supabaseClient.from("xinc_user_data").select("shortcuts,settings").eq("user_id",currentUser.id).maybeSingle();
+    if(error){console.warn("XINC cloud load:",error.message);return;}
+    if(data){
+      if(Array.isArray(data.shortcuts)){shortcuts=data.shortcuts.filter(x=>x&&typeof x.name==="string"&&typeof x.url==="string");try{localStorage.setItem(KEY,JSON.stringify(shortcuts));}catch{}}
+      if(data.settings&&typeof data.settings==="object"){settings={...settings,...data.settings};try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));}catch{};themeSetting.value=settings.theme||"dark";engineSetting.value=settings.engine||"duck";languageSetting.value=settings.language||"de";applyTheme();applyLanguage();}
+      render();
+    } else { scheduleCloudSave(); }
+  }
+  function updateAccountUI(){
+    accountButton.textContent=currentUser ? (currentUser.email||authText("account")) : authText("login");
+    document.getElementById("authLogout").hidden=!currentUser;
+    document.getElementById("authSubmit").hidden=!!currentUser;
+    document.getElementById("authSwitch").hidden=!!currentUser;
+    document.getElementById("authReset").hidden=!!currentUser;
+    document.getElementById("authEmail").hidden=!!currentUser;
+    document.getElementById("authPassword").hidden=!!currentUser;
+    document.getElementById("authTitle").textContent=currentUser?authText("account"):(authMode==="login"?authText("titleLogin"):authText("titleSignup"));
+    document.getElementById("authDescription").textContent=currentUser?(currentUser.email||""):authText("desc");
+    document.getElementById("authSubmit").textContent=authMode==="login"?authText("login"):authText("signup");
+    document.getElementById("authSwitch").textContent=authMode==="login"?authText("signup"):authText("login");
+    document.getElementById("authReset").textContent=authText("forgot");
+    document.getElementById("authLogout").textContent=authText("logout");
+    document.getElementById("authEmail").placeholder=authText("email");
+    document.getElementById("authPassword").placeholder=authText("password");
+  }
   const safeUrl = raw => {
     let value = raw.trim();
     if (!/^https?:\/\//i.test(value)) value = "https://" + value;
@@ -219,6 +311,35 @@ footer{text-align:center;color:#555;font-size:11px;margin-top:58px}
     document.getElementById("query").value="";
   });
   render();
+
+  accountButton.addEventListener("click",()=>{updateAccountUI();authBackdrop.classList.add("open");});
+  document.getElementById("authClose").addEventListener("click",()=>authBackdrop.classList.remove("open"));
+  authBackdrop.addEventListener("click",e=>{if(e.target===authBackdrop)authBackdrop.classList.remove("open");});
+  document.getElementById("authSwitch").addEventListener("click",()=>{authMode=authMode==="login"?"signup":"login";authStatus.textContent="";updateAccountUI();});
+  document.getElementById("authLogout").addEventListener("click",async()=>{if(supabaseClient){const {error}=await supabaseClient.auth.signOut();if(error)authStatus.textContent=error.message;else{currentUser=null;updateAccountUI();authStatus.textContent=authText("signedOut");}}});
+  document.getElementById("authReset").addEventListener("click",async()=>{
+    if(!supabaseClient){authStatus.textContent=authText("needConfig");return;}
+    const email=document.getElementById("authEmail").value.trim();
+    if(!email){authStatus.textContent=authText("email");return;}
+    const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+    authStatus.textContent=error?error.message:authText("resetSent");
+  });
+  authForm.addEventListener("submit",async e=>{
+    e.preventDefault();
+    if(!supabaseClient){authStatus.textContent=authText("needConfig");return;}
+    const email=document.getElementById("authEmail").value.trim(),password=document.getElementById("authPassword").value;
+    authStatus.textContent=authText("working");
+    const result=authMode==="login"?await supabaseClient.auth.signInWithPassword({email,password}):await supabaseClient.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}});
+    if(result.error){authStatus.textContent=result.error.message;return;}
+    if(authMode==="signup"&&!result.data.session){authStatus.textContent=authText("checkMail");return;}
+    currentUser=result.data.user||null;updateAccountUI();await loadCloudData();authStatus.textContent="";
+  });
+  updateAccountUI();
+  if(SUPABASE_URL.startsWith("https://") && SUPABASE_ANON_KEY!=="YOUR_SUPABASE_ANON_PUBLIC_KEY" && window.supabase){
+    supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+    supabaseClient.auth.getSession().then(async({data})=>{currentUser=data.session?.user||null;updateAccountUI();if(currentUser)await loadCloudData();});
+    supabaseClient.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;updateAccountUI();if(currentUser)loadCloudData();});
+  }
 
   const isStandalone = window.matchMedia("(display-mode: standalone)").matches ||
                        window.navigator.standalone === true;
