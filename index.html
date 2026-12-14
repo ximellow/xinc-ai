@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>XINC</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Cpath fill=%22%2376d8ff%22 d=%22M12 8h23l53 84H65zM88 8H65L12 92h23z%22/%3E%3C/svg%3E">
 <style>
 :root{color-scheme:dark;--bg:#101010;--panel:#181818;--line:#303030;--muted:#888;--text:#eee;--accent:#ddd}
 body.light{color-scheme:light;--bg:#f5f5f5;--panel:#fff;--line:#d5d5d5;--muted:#777;--text:#171717;--accent:#222}
@@ -28,7 +29,17 @@ body[data-skin="light"] .symbol{background:#eee;border-color:#ccc;color:#222}
 body{margin:0;min-height:100vh;background:var(--page-bg,var(--bg));color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;transition:background .25s ease,color .25s ease}
 main{width:min(820px,92vw);margin:0 auto;padding:15vh 0 42px}
 .brand-wrap{position:relative;width:max-content;max-width:100%;margin:0 auto 8px;padding-top:0}
-.brand{text-align:center;font-size:46px;font-weight:650;letter-spacing:.22em;margin:0}
+.brand{text-align:center;display:flex;align-items:center;justify-content:center;gap:3px;font-size:46px;font-weight:650;letter-spacing:.22em;margin:0}
+.xinc-mark{width:.92em;height:.92em;display:inline-block;flex:0 0 auto;overflow:visible;filter:drop-shadow(0 0 7px rgba(79,190,255,.28))}
+.xinc-mark .xbeam{fill:url(#xincMetal)}
+.xinc-mark .xcut{fill:#101318}
+.brand .inc-word{letter-spacing:.22em;padding-left:.02em}
+body[data-skin="light"] .xinc-mark .xcut{fill:#f5f5f5}
+.drawer-brand{display:inline-flex;align-items:center;gap:5px}
+.drawer-brand .xinc-mark{width:17px;height:17px;filter:none}
+.portal-logo{display:flex;align-items:center;gap:2px}
+.portal-logo .xinc-mark{width:1em;height:1em;filter:drop-shadow(0 0 10px rgba(79,190,255,.45))}
+.portal-logo .inc-word{letter-spacing:.22em}
 .sub{text-align:center;color:#777;font-size:13px;margin:0 0 42px}
 .search{display:flex;gap:0;border:1px solid #3a3a3a;background:#171717;border-radius:7px;padding:4px}
 .search:focus-within{border-color:#777}
@@ -230,11 +241,11 @@ footer{text-align:center;color:#555;font-size:11px;margin-top:58px}
 </div>
 
 <div id="xincSplash" aria-label="XINC startet" role="status">
-  <div class="portal-stage"><div class="portal-ring"></div><div class="portal-logo">XINC</div></div>
+  <div class="portal-stage"><div class="portal-ring"></div><div class="portal-logo"><svg class="xinc-mark" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><defs><linearGradient id="xincMetal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4fbff"/><stop offset=".38" stop-color="#76d8ff"/><stop offset="1" stop-color="#347cff"/></linearGradient></defs><path class="xbeam" d="M12 8h23l53 84H65z"/><path class="xbeam" d="M88 8H65L12 92h23z"/><path class="xcut" d="M43 50l7-11 7 11-7 11z"/></svg><span class="inc-word">INC</span></div></div>
 </div>
 <main>
   <div class="brand-wrap" aria-label="XINC">
-    <h1 class="brand">XINC</h1>
+    <h1 class="brand"><svg class="xinc-mark" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><defs><linearGradient id="xincMetal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4fbff"/><stop offset=".38" stop-color="#76d8ff"/><stop offset="1" stop-color="#347cff"/></linearGradient></defs><path class="xbeam" d="M12 8h23l53 84H65z"/><path class="xbeam" d="M88 8H65L12 92h23z"/><path class="xcut" d="M43 50l7-11 7 11-7 11z"/></svg><span class="inc-word">INC</span></h1>
   </div>
   <p class="sub" data-i18n="subtitle">Dein Web. Deine Startseite.</p>
   
@@ -268,7 +279,7 @@ footer{text-align:center;color:#555;font-size:11px;margin-top:58px}
     </button></div>
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
   <section class="settings-panel" id="settingsPanel" aria-label="XINC-Menü">
-    <div class="drawer-head"><span class="drawer-brand">XINC</span><button class="drawer-close" id="drawerClose" type="button" aria-label="Menü schließen">×</button></div>
+    <div class="drawer-head"><span class="drawer-brand"><svg class="xinc-mark" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><defs><linearGradient id="xincMetal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4fbff"/><stop offset=".38" stop-color="#76d8ff"/><stop offset="1" stop-color="#347cff"/></linearGradient></defs><path class="xbeam" d="M12 8h23l53 84H65z"/><path class="xbeam" d="M88 8H65L12 92h23z"/><path class="xcut" d="M43 50l7-11 7 11-7 11z"/></svg><span>INC</span></span><button class="drawer-close" id="drawerClose" type="button" aria-label="Menü schließen">×</button></div>
     <details class="drawer-section account-section" id="accountSection">
       <summary><span class="section-summary-left"><span class="section-avatar">●</span><span><strong>Account</strong><small id="accountSummary">Anmelden oder Account verwalten</small></span></span><span class="section-chevron">›</span></summary>
       <div class="drawer-section-content">
