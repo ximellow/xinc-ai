@@ -181,6 +181,14 @@ footer{text-align:center;color:#555;font-size:11px;margin-top:58px}
 #underConstruction p{font-size:13px;line-height:1.7;color:#999;margin:0;max-width:340px}
 #underConstruction .uc-platform{margin-top:27px;border:1px solid #333;border-radius:30px;padding:8px 13px;color:#aaa;font-size:11px}
 
+
+.vpn-content{padding-top:10px}
+.vpn-status-row{display:flex;align-items:center;gap:8px;font-size:12px;padding:10px 11px;border:1px solid var(--line);border-radius:8px;background:rgba(127,127,127,.06)}
+.vpn-status-dot{width:8px;height:8px;border-radius:50%;background:#d69b45;box-shadow:0 0 8px rgba(214,155,69,.35)}
+.vpn-status-label{margin-left:auto;font-size:9px;letter-spacing:.12em;color:#d69b45}
+.vpn-description{font-size:12px;line-height:1.55;color:var(--muted);margin:11px 2px}
+.vpn-connect{border-color:var(--line);opacity:.85}
+
 </style>
 </head>
 <body>
@@ -254,6 +262,15 @@ footer{text-align:center;color:#555;font-size:11px;margin-top:58px}
         <button class="drawer-account" id="drawerAccount" type="button">Anmelden / Account erstellen</button>
         <button class="drawer-account" id="accountDeleteInfo" type="button" hidden>Account löschen</button>
         <p class="account-delete-note" id="accountDeleteNote" hidden>Das Löschen eines Accounts muss sicher über den XINC-Server eingerichtet werden. Diese Funktion ist noch nicht verfügbar.</p>
+      </div>
+    </details>
+
+    <details class="drawer-section" id="vpnSection">
+      <summary><span class="section-summary-left"><span class="section-avatar">◈</span><span><strong>XINC VPN</strong><small>IP-Schutz und Verbindung</small></span></span><span class="section-chevron">›</span></summary>
+      <div class="drawer-section-content vpn-content">
+        <div class="vpn-status-row"><span class="vpn-status-dot"></span><strong>Work in Progress</strong><span class="vpn-status-label">WIP · IN ENTWICKLUNG</span></div>
+        <p class="vpn-description" style="font-size:14px;color:var(--text);margin-top:15px">We're building something secure.</p>
+        <p class="account-delete-note">Die native iOS-VPN-Erweiterung und die Server-Infrastruktur werden vorbereitet. XINC VPN ist noch nicht verfügbar und verbirgt deine IP-Adresse derzeit nicht.</p>
       </div>
     </details>
     <details class="drawer-section" open>
@@ -598,6 +615,12 @@ footer{text-align:center;color:#555;font-size:11px;margin-top:58px}
     window.setTimeout(() => xincSplash?.classList.add("done"), 2250);
     window.setTimeout(() => xincSplash?.remove(), 2900);
   }
+
+
+  const vpnConnectButton = document.getElementById("vpnConnect");
+  vpnConnectButton?.addEventListener("click", () => {
+    alert("XINC VPN ist noch nicht aktiv. Für echten IP-Schutz müssen zuerst VPN-Server und eine native iOS-VPN-Erweiterung eingerichtet werden. Diese Webseite kann den Datenverkehr nicht selbst durch ein VPN leiten.");
+  });
 
   const isStandalone = window.matchMedia("(display-mode: standalone)").matches ||
                        window.navigator.standalone === true;
