@@ -26,7 +26,7 @@ body[data-skin="light"] .tile{color:#333}
 body[data-skin="light"] .tile:hover{background:#eee;border-color:#ddd}
 body[data-skin="light"] .symbol{background:#eee;border-color:#ccc;color:#222}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:var(--page-bg,var(--bg));color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;transition:background .25s ease,color .25s ease}
+body{margin:0;min-height:100vh;background:var(--page-bg,var(--bg));color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;transition:background .25s ease,color .25s ease;isolation:isolate}#customBgLayer{position:fixed;inset:-30px;z-index:-1;pointer-events:none;background-position:center;background-size:cover;background-repeat:no-repeat;filter:blur(var(--xinc-bg-blur,0px));opacity:var(--xinc-bg-opacity,.48);transform:scale(1.04)}#customBgShade{position:fixed;inset:0;z-index:-1;pointer-events:none;background:rgba(0,0,0,var(--xinc-bg-shade,.28))}
 main{width:min(820px,92vw);margin:0 auto;padding:15vh 0 42px}
 .brand-wrap{position:relative;width:max-content;max-width:100%;margin:0 auto 8px;padding-top:0}
 .brand{text-align:center;display:flex;align-items:center;justify-content:center;gap:3px;font-size:46px;font-weight:650;letter-spacing:.22em;margin:0}
@@ -226,29 +226,8 @@ footer{text-align:center;color:#555;font-size:11px;margin-top:58px}
 .settings-toggle{box-shadow:none}
 
 
-/* XINC.AI chat */
-.ai-chat-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.62);backdrop-filter:blur(8px);z-index:12000;display:none;align-items:center;justify-content:center;padding:16px}
-.ai-chat-backdrop.open{display:flex}
-.ai-chat{width:min(560px,100%);height:min(720px,88dvh);background:var(--panel,#181818);border:1px solid var(--line,#303030);border-radius:22px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 90px rgba(0,0,0,.45)}
-.ai-chat-head{height:62px;flex:0 0 62px;display:flex;align-items:center;justify-content:space-between;padding:0 17px;border-bottom:1px solid var(--line)}
-.ai-chat-brand{display:flex;align-items:center;gap:10px;font-weight:650;letter-spacing:.02em}
-.ai-chat-mark{width:24px;height:24px;color:#76d8ff}
-.ai-chat-head-actions{display:flex;gap:8px}
-.ai-chat-head button,.ai-chat-send{border:1px solid var(--line);background:transparent;color:var(--text);border-radius:10px;padding:8px 11px;font-size:12px;cursor:pointer}
-.ai-chat-messages{flex:1;overflow:auto;padding:18px 15px;display:flex;flex-direction:column;gap:13px}
-.ai-chat-empty{margin:auto;text-align:center;color:var(--muted);max-width:290px;line-height:1.55}
-.ai-chat-empty strong{display:block;color:var(--text);font-size:21px;margin-bottom:8px;letter-spacing:.08em}
-.ai-message{max-width:88%;padding:11px 13px;border-radius:15px;line-height:1.5;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
-.ai-message.user{align-self:flex-end;background:#263b4b;color:#f5fbff;border-bottom-right-radius:5px}
-.ai-message.assistant{align-self:flex-start;background:color-mix(in srgb,var(--text) 7%,transparent);border:1px solid var(--line);border-bottom-left-radius:5px}
-.ai-chat-compose{padding:12px;border-top:1px solid var(--line);display:flex;gap:9px;align-items:flex-end}
-.ai-chat-compose textarea{flex:1;min-height:44px;max-height:120px;resize:vertical;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--text);padding:12px;font:inherit;font-size:14px;outline:none}
-.ai-chat-send{background:var(--text);color:var(--bg);font-weight:650;min-height:44px;padding:0 16px}
-.ai-chat-send:disabled{opacity:.45;cursor:default}
-.ai-chat-hint{padding:0 14px 10px;text-align:center;color:var(--muted);font-size:10px}
-.ai-chat-status{padding:0 15px 8px;color:var(--muted);font-size:11px;min-height:20px}
-@media(max-width:600px){.ai-chat-backdrop{padding:0;align-items:stretch}.ai-chat{width:100%;height:100dvh;max-height:100dvh;border-radius:0;border:0}.ai-chat-head{padding-top:env(safe-area-inset-top);height:calc(62px + env(safe-area-inset-top));flex-basis:calc(62px + env(safe-area-inset-top))}.ai-chat-compose{padding-bottom:calc(12px + env(safe-area-inset-bottom))}}
 
+.background-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.upload-background{display:inline-flex;align-items:center;cursor:pointer}.background-range{width:min(145px,45%);accent-color:var(--accent)}.background-custom-row{align-items:center}
 </style>
 </head>
 <body>
@@ -295,6 +274,7 @@ footer{text-align:center;color:#555;font-size:11px;margin-top:58px}
     <span id="installInstructions">Füge XINC zu deinem Startbildschirm oder deinen Lesezeichen hinzu.</span>
     <p class="privacy-warning"><strong id="privacyTitle">Datenschutzhinweis:</strong> <span id="privacyText">Wenn du XINC direkt im Browser verwendest, kann dein Browser – abhängig von deinen Einstellungen – besuchte Seiten, Verlauf, Cookies und weitere Browserdaten speichern. Das gilt auch für externe Websites.</span></p>
   </aside>
+  <div id="customBgLayer" aria-hidden="true"></div><div id="customBgShade" aria-hidden="true"></div>
   <div class="topbar"><button class="settings-toggle" id="settingsToggle" type="button" aria-label="Menü öffnen" title="Menü öffnen" aria-expanded="false">
       <svg class="gear-icon" viewBox="0 0 24 24" aria-hidden="true">
         <path d="M19.4 13a7.8 7.8 0 0 0 0-2l2-1.55-2-3.46-2.35.95a7.5 7.5 0 0 0-1.73-1L15 3.5h-4l-.36 2.44a7.5 7.5 0 0 0-1.73 1l-2.35-.95-2 3.46L6.6 11a7.8 7.8 0 0 0 0 2l-2.04 1.55 2 3.46 2.35-.95a7.5 7.5 0 0 0 1.73 1L11 20.5h4l.36-2.44a7.5 7.5 0 0 0 1.73-1l2.35.95 2-3.46L19.4 13Z"/>
@@ -339,7 +319,9 @@ footer{text-align:center;color:#555;font-size:11px;margin-top:58px}
     <h2 data-i18n="settings">EINSTELLUNGEN</h2>
     <div class="setting-row"><div><strong data-i18n="language">Sprache</strong><small data-i18n="languageHelp">Sprache der XINC-Oberfläche.</small></div><select id="languageSetting"><option value="auto">Automatisch</option></select></div>
     <div class="setting-row"><div><strong data-i18n="appearance">Darstellung</strong><small data-i18n="appearanceHelp">Wähle das Aussehen von XINC.</small></div><select id="themeSetting"><option value="dark">Dunkel</option><option value="light">Hell</option><option value="system">Wie Gerät</option></select></div>
-    <div class="setting-row"><div><strong>Hintergrund / Skin</strong><small>Wähle einen eigenen XINC-Hintergrund.</small></div><select id="skinSetting"><option value="midnight">Midnight</option><option value="ocean">Ocean</option><option value="forest">Forest</option><option value="sunset">Sunset</option><option value="violet">Violet</option><option value="rose">Rose</option><option value="graphite">Graphite</option><option value="light">Cloud</option></select></div>
+    <div class="setting-row"><div><strong>Hintergrund / Skin</strong><small>Wähle einen eigenen XINC-Hintergrund.</small></div><select id="skinSetting"><option value="midnight">Midnight</option><option value="ocean">Ocean</option><option value="forest">Forest</option><option value="sunset">Sunset</option><option value="violet">Violet</option><option value="rose">Rose</option><option value="graphite">Graphite</option><option value="light">Cloud</option><option value="custom">Custom Theme</option></select></div>
+    <div class="setting-row background-custom-row" id="customBackgroundRow"><div><strong>Eigenes Hintergrundbild</strong><small>Wähle ein Bild aus deinen Fotos.</small></div><div class="background-actions"><label class="setting-action upload-background" for="customBackgroundInput">Bild auswählen</label><input id="customBackgroundInput" type="file" accept="image/*" hidden><button class="setting-action" id="removeCustomBackground" type="button">Entfernen</button></div></div>
+    <div class="setting-row" id="customBlurRow"><div><strong>Blur</strong><small id="blurValue">40 %</small></div><input id="backgroundBlur" type="range" min="0" max="100" step="1" value="40" class="background-range"></div>
     <div class="setting-row"><div><strong data-i18n="searchEngine">Suchmaschine</strong><small data-i18n="searchEngineHelp">Wohin deine Suchanfragen weitergeleitet werden.</small></div><select id="engineSetting"><option value="duck">DuckDuckGo</option><option value="google">Google</option><option value="startpage">Startpage</option></select></div>
     <div class="setting-row"><div><strong data-i18n="shortcuts">Shortcuts</strong><small data-i18n="shortcutsHelp">Eigene Website-Verknüpfungen auf diesem Gerät entfernen.</small></div><button class="setting-action" id="resetShortcuts" type="button"><span id="resetText">Zurücksetzen</span></button></div>
     <div class="setting-row"><div><strong data-i18n="privacy">Datenschutz</strong><small data-i18n="privacyHelp">XINC speichert keine Suchhistorie. Browser und externe Websites können trotzdem Daten verarbeiten.</small></div><span aria-hidden="true">ⓘ</span></div>
@@ -352,9 +334,7 @@ footer{text-align:center;color:#555;font-size:11px;margin-top:58px}
         <input id="query" type="search" placeholder="Im Web suchen oder Adresse eingeben" id="searchPlaceholder" autocomplete="off" autocapitalize="off" spellcheck="false">
         <button type="submit"><span id="searchButtonText">Suchen</span></button>
       </form>
-      <button class="ai-expand" id="aiExpand" type="button" aria-label="XINC AI öffnen" aria-expanded="false">⌄</button>
     </div>
-    <div class="ai-drawer" id="aiDrawer"><button class="ask-xinc" id="askXinc" type="button">Ask XINC.AI</button></div>
   </div>
 
   <h2 id="yourShortcutsTitle">DEINE SHORTCUTS</h2>
@@ -369,15 +349,6 @@ footer{text-align:center;color:#555;font-size:11px;margin-top:58px}
   <footer>Made by Solo Developer Cansin</footer>
 </main>
 
-<div class="ai-chat-backdrop" id="aiChatBackdrop" role="dialog" aria-modal="true" aria-label="XINC.AI Chat">
-  <section class="ai-chat">
-    <header class="ai-chat-head"><div class="ai-chat-brand"><svg class="ai-chat-mark" viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M12 8h23l53 84H65zM88 8H65L12 92h23z"/></svg><span>XINC.AI</span></div><div class="ai-chat-head-actions"><button id="aiNewChat" type="button">Neuer Chat</button><button id="aiChatClose" type="button" aria-label="Chat schließen">×</button></div></header>
-    <div class="ai-chat-messages" id="aiChatMessages"><div class="ai-chat-empty" id="aiChatEmpty"><strong>Ask XINC.AI</strong>Was möchtest du wissen?</div></div>
-    <div class="ai-chat-status" id="aiChatStatus" role="status"></div>
-    <form class="ai-chat-compose" id="aiChatForm"><textarea id="aiChatInput" rows="1" maxlength="4000" placeholder="Nachricht an XINC.AI…" required></textarea><button class="ai-chat-send" id="aiChatSend" type="submit">Senden</button></form>
-    <div class="ai-chat-hint">Deine Unterhaltung wird automatisch auf diesem Gerät gespeichert.</div>
-  </section>
-</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -404,10 +375,10 @@ footer{text-align:center;color:#555;font-size:11px;margin-top:58px}
   };
   const KEY = "xinc_custom_shortcuts_v1";
   const SETTINGS_KEY = "xinc_settings_v1";
-  const defaultSettings = {theme:"dark",skin:"midnight",engine:"duck",language:"de"};
+  const defaultSettings = {theme:"dark",skin:"midnight",engine:"duck",language:"de",customBackground:"",backgroundBlur:40};
   let settings = (()=>{try{return {...defaultSettings,...JSON.parse(localStorage.getItem(SETTINGS_KEY)||"{}")};}catch{return {...defaultSettings};}})();
   const saveSettings=()=>{try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));}catch{};scheduleCloudSave();};
-  const applyTheme=()=>{const light=settings.theme==="light"||(settings.theme==="system"&&window.matchMedia("(prefers-color-scheme: light)").matches);document.body.classList.toggle("light",light);document.body.dataset.skin=settings.skin||"midnight";};
+  const applyTheme=()=>{const light=settings.theme==="light"||(settings.theme==="system"&&window.matchMedia("(prefers-color-scheme: light)").matches);document.body.classList.toggle("light",light);document.body.dataset.skin=settings.skin||"midnight";const layer=document.getElementById("customBgLayer");if(layer){layer.style.backgroundImage=(settings.skin==="custom"&&settings.customBackground) ? ('url("'+settings.customBackground+'")') : "none";document.documentElement.style.setProperty("--xinc-bg-blur",`${(Number(settings.backgroundBlur)||0)*0.3}px`);document.documentElement.style.setProperty("--xinc-bg-opacity",".48");}};
   const translations = {
     de:{subtitle:"Dein Web. Deine Startseite.",settingsButton:"⚙ Einstellungen",settings:"EINSTELLUNGEN",language:"Sprache",languageHelp:"Deutsch, Englisch und Türkisch sind vollständig verfügbar.",auto:"Automatisch",appearance:"Darstellung",appearanceHelp:"Wähle das Aussehen von XINC.",dark:"Dunkel",light:"Hell",system:"Wie Gerät",searchEngine:"Suchmaschine",searchEngineHelp:"Wohin deine Suchanfragen weitergeleitet werden.",shortcuts:"Shortcuts",shortcutsHelp:"Eigene Website-Verknüpfungen auf diesem Gerät entfernen.",reset:"Zurücksetzen",privacy:"Datenschutz",privacyHelp:"XINC speichert keine Suchhistorie. Browser und externe Websites können trotzdem Daten verarbeiten.",searchPlaceholder:"Im Web suchen oder Adresse eingeben",search:"Suchen",yourShortcuts:"DEINE SHORTCUTS",addShortcut:"SHORTCUT HINZUFÜGEN",namePlaceholder:"Name (z. B. Wikipedia)",urlPlaceholder:"Adresse (z. B. wikipedia.org)",add:"Hinzufügen",note:"Deine Shortcuts werden nur in diesem Browser auf diesem Gerät gespeichert. Sie werden nicht in ein XINC-Konto hochgeladen. Im privaten/Inkognito-Modus kann der Browser sie nach dem Schließen löschen. XINC speichert keine Suchverläufe; Suchanfragen werden an die ausgewählte Suchmaschine weitergeleitet. Andere Websites und dein Browser können eigene Daten verarbeiten.",privacyTitle:"Datenschutzhinweis:",privacyText:"Wenn du XINC direkt im Browser verwendest, kann dein Browser – abhängig von deinen Einstellungen – besuchte Seiten, Verlauf, Cookies und weitere Browserdaten speichern. Das gilt auch für externe Websites.",empty:"Noch keine Shortcuts. Füge unten deine Lieblingsseiten hinzu.",invalid:"Bitte gib eine gültige Website-Adresse ein.",resetConfirm:"Alle eigenen Shortcuts löschen und Standard-Shortcuts wiederherstellen?",remove:"Shortcut löschen",installIOS:"XINC zum Home-Bildschirm hinzufügen",installIOSHelp:"Öffne XINC in Safari, tippe auf „Teilen“ und wähle „Zum Home-Bildschirm“.",installAndroid:"XINC auf deinem Android-Gerät hinzufügen",installAndroidHelp:"Öffne das Browser-Menü (⋮) und wähle „App installieren“ oder „Zum Startbildschirm hinzufügen“ – je nachdem, was dein Browser anbietet.",installMobile:"XINC als Verknüpfung hinzufügen",installMobileHelp:"Öffne das Browser-Menü und suche nach „Zum Startbildschirm hinzufügen“ oder einer ähnlichen Option.",installDesktop:"XINC auf deinem PC speichern",installDesktopHelp:"Drücke Strg + D (Windows/Linux) oder ⌘ + D (Mac), um XINC als Lesezeichen zu speichern. In unterstützten Browsern kannst du im Menü auch „Installieren“ wählen."},
     en:{subtitle:"Your web. Your homepage.",settingsButton:"⚙ Settings",settings:"SETTINGS",language:"Language",languageHelp:"German, English and Turkish are fully available.",auto:"Automatic",appearance:"Appearance",appearanceHelp:"Choose how XINC looks.",dark:"Dark",light:"Light",system:"Match device",searchEngine:"Search engine",searchEngineHelp:"Where your searches are sent.",shortcuts:"Shortcuts",shortcutsHelp:"Remove custom website shortcuts from this device.",reset:"Reset",privacy:"Privacy",privacyHelp:"XINC does not save search history. Your browser and external websites may still process data.",searchPlaceholder:"Search the web or enter an address",search:"Search",yourShortcuts:"YOUR SHORTCUTS",addShortcut:"ADD A SHORTCUT",namePlaceholder:"Name (e.g. Wikipedia)",urlPlaceholder:"Address (e.g. wikipedia.org)",add:"Add",note:"Your shortcuts are stored only in this browser on this device. They are not uploaded to a XINC account. Private/incognito mode may clear them when closed. XINC does not save search history; searches are sent to your selected search engine. Other websites and your browser may process their own data.",privacyTitle:"Privacy notice:",privacyText:"When you use XINC in a browser, that browser may store visited pages, history, cookies and other browser data depending on your settings. This also applies to external websites.",empty:"No shortcuts yet. Add your favorite websites below.",invalid:"Please enter a valid website address.",resetConfirm:"Delete all custom shortcuts and restore the defaults?",remove:"Remove shortcut",installIOS:"Add XINC to your Home Screen",installIOSHelp:"Open XINC in Safari, tap Share, then choose Add to Home Screen.",installAndroid:"Add XINC to your Android device",installAndroidHelp:"Open your browser menu (⋮) and choose Install app or Add to Home screen, depending on your browser.",installMobile:"Add XINC as a shortcut",installMobileHelp:"Open the browser menu and look for Add to Home screen or a similar option.",installDesktop:"Save XINC on your computer",installDesktopHelp:"Press Ctrl + D (Windows/Linux) or ⌘ + D (Mac) to bookmark XINC. Supported browsers may also offer an Install option."},
@@ -473,7 +444,7 @@ footer{text-align:center;color:#555;font-size:11px;margin-top:58px}
     if(error){console.warn("XINC cloud load:",error.message);return;}
     if(data){
       if(Array.isArray(data.shortcuts)){shortcuts=data.shortcuts.filter(x=>x&&typeof x.name==="string"&&typeof x.url==="string");try{localStorage.setItem(KEY,JSON.stringify(shortcuts));}catch{}}
-      if(data.settings&&typeof data.settings==="object"){settings={...settings,...data.settings};try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));}catch{};themeSetting.value=settings.theme||"dark";document.getElementById("skinSetting").value=settings.skin||"midnight";engineSetting.value=settings.engine||"duck";languageSetting.value=settings.language||"de";applyTheme();applyLanguage();}
+      if(data.settings&&typeof data.settings==="object"){settings={...settings,...data.settings};try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));}catch{};themeSetting.value=settings.theme||"dark";document.getElementById("skinSetting").value=settings.skin||"midnight";document.getElementById("backgroundBlur").value=settings.backgroundBlur??40;document.getElementById("blurValue").textContent=`${settings.backgroundBlur??40} %`;engineSetting.value=settings.engine||"duck";languageSetting.value=settings.language||"de";applyTheme();applyLanguage();}
       render();
     } else { scheduleCloudSave(); }
   }
@@ -595,10 +566,17 @@ footer{text-align:center;color:#555;font-size:11px;margin-top:58px}
   const themeSetting=document.getElementById("themeSetting");
   const engineSetting=document.getElementById("engineSetting");
   const languageSetting=document.getElementById("languageSetting");
-  themeSetting.value=settings.theme; document.getElementById("skinSetting").value=settings.skin||"midnight"; engineSetting.value=settings.engine; languageSetting.value=settings.language||"de"; applyTheme();
+  themeSetting.value=settings.theme; document.getElementById("skinSetting").value=settings.skin||"midnight"; document.getElementById("backgroundBlur").value=settings.backgroundBlur??40;document.getElementById("blurValue").textContent=`${settings.backgroundBlur??40} %`; engineSetting.value=settings.engine; languageSetting.value=settings.language||"de"; applyTheme();
   applyLanguage();
   themeSetting.addEventListener("change",()=>{settings.theme=themeSetting.value;saveSettings();applyTheme();});
-  document.getElementById("skinSetting").addEventListener("change",e=>{settings.skin=e.target.value;saveSettings();applyTheme();});
+  const skinSetting=document.getElementById("skinSetting");
+  const updateCustomThemeRows=()=>{const show=skinSetting.value==="custom";document.getElementById("customBackgroundRow").style.display=show?"flex":"none";document.getElementById("customBlurRow").style.display=show?"flex":"none";};
+  updateCustomThemeRows();
+  skinSetting.addEventListener("change",e=>{settings.skin=e.target.value;updateCustomThemeRows();saveSettings();applyTheme();});
+  document.getElementById("customBackgroundInput").addEventListener("change",e=>{const file=e.target.files?.[0];if(!file)return;if(!file.type.startsWith("image/")){alert("Bitte wähle eine Bilddatei.");return;}if(file.size>5*1024*1024){alert("Das Bild darf höchstens 5 MB groß sein.");e.target.value="";return;}const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{const canvas=document.createElement("canvas");const scale=Math.min(1,1600/img.width);canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);settings.customBackground=canvas.toDataURL("image/jpeg",.78);try{saveSettings();applyTheme();}catch{alert("Das Bild konnte nicht gespeichert werden. Wähle bitte ein kleineres Bild.");}};img.src=reader.result;};reader.readAsDataURL(file);});
+  document.getElementById("removeCustomBackground").addEventListener("click",()=>{settings.customBackground="";document.getElementById("customBackgroundInput").value="";saveSettings();applyTheme();});
+  document.getElementById("backgroundBlur").addEventListener("input",e=>{settings.backgroundBlur=Number(e.target.value);document.getElementById("blurValue").textContent=`${settings.backgroundBlur} %`;applyTheme();});
+  document.getElementById("backgroundBlur").addEventListener("change",saveSettings);
   engineSetting.addEventListener("change",()=>{settings.engine=engineSetting.value;saveSettings();});
   languageSetting.addEventListener("change",()=>{settings.language=languageSetting.value;saveSettings();applyLanguage();});
   document.getElementById("resetShortcuts").addEventListener("click",()=>{if(confirm((window.xincTranslations||translations.de).resetConfirm)){shortcuts=defaults.map(x=>({...x}));save();render();}});
@@ -613,48 +591,6 @@ footer{text-align:center;color:#555;font-size:11px;margin-top:58px}
     window.location.href=target;
     document.getElementById("query").value="";
   });
-  const aiExpand=document.getElementById("aiExpand");
-  const aiDrawer=document.getElementById("aiDrawer");
-  aiExpand.addEventListener("click",()=>{
-    const expanded=aiExpand.getAttribute("aria-expanded")==="true";
-    aiExpand.setAttribute("aria-expanded",String(!expanded));
-    aiDrawer.classList.toggle("open",!expanded);
-  });
-  // XINC.AI chat: messages are saved locally in this browser.
-  const aiBackdrop=document.getElementById("aiChatBackdrop");
-  const aiMessagesEl=document.getElementById("aiChatMessages");
-  const aiInput=document.getElementById("aiChatInput");
-  const aiStatus=document.getElementById("aiChatStatus");
-  const aiSend=document.getElementById("aiChatSend");
-  const AI_STORAGE_KEY="xinc_ai_conversation_v1";
-  let aiMessages=[];
-  try{aiMessages=JSON.parse(localStorage.getItem(AI_STORAGE_KEY)||"[]");if(!Array.isArray(aiMessages))aiMessages=[];}catch{aiMessages=[];}
-  const saveAI=()=>{try{localStorage.setItem(AI_STORAGE_KEY,JSON.stringify(aiMessages.slice(-60)));}catch{aiStatus.textContent="Speichern auf diesem Gerät ist nicht verfügbar.";}};
-  const renderAI=()=>{
-    aiMessagesEl.innerHTML="";
-    if(!aiMessages.length){const empty=document.createElement("div");empty.className="ai-chat-empty";empty.innerHTML="<strong>Ask XINC.AI</strong>Was möchtest du wissen?";aiMessagesEl.appendChild(empty);return;}
-    aiMessages.forEach(m=>{const el=document.createElement("div");el.className="ai-message "+(m.role==="user"?"user":"assistant");el.textContent=m.content;aiMessagesEl.appendChild(el);});
-    aiMessagesEl.scrollTop=aiMessagesEl.scrollHeight;
-  };
-  const openAI=()=>{aiBackdrop.classList.add("open");document.body.style.overflow="hidden";renderAI();setTimeout(()=>aiInput.focus(),80);};
-  const closeAI=()=>{aiBackdrop.classList.remove("open");document.body.style.overflow="";};
-  document.getElementById("askXinc").addEventListener("click",openAI);
-  document.getElementById("aiChatClose").addEventListener("click",closeAI);
-  aiBackdrop.addEventListener("click",e=>{if(e.target===aiBackdrop)closeAI();});
-  document.getElementById("aiNewChat").addEventListener("click",()=>{if(!confirm("Diesen gespeicherten Chat wirklich löschen und neu starten?"))return;aiMessages=[];saveAI();aiStatus.textContent="Neuer Chat";renderAI();aiInput.focus();});
-  document.getElementById("aiChatForm").addEventListener("submit",async e=>{
-    e.preventDefault();const content=aiInput.value.trim();if(!content)return;
-    aiMessages.push({role:"user",content});saveAI();renderAI();aiInput.value="";aiStatus.textContent="XINC.AI schreibt…";aiSend.disabled=true;
-    try{
-      const response=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:aiMessages.slice(-20)})});
-      const data=await response.json().catch(()=>({}));
-      if(!response.ok)throw new Error(data.error||"Die KI ist gerade nicht erreichbar.");
-      if(!data.reply)throw new Error("XINC.AI hat keine Antwort zurückgegeben.");
-      aiMessages.push({role:"assistant",content:String(data.reply)});saveAI();renderAI();aiStatus.textContent="";
-    }catch(err){aiStatus.textContent=err.message||"Verbindung fehlgeschlagen. Bitte erneut versuchen.";}
-    finally{aiSend.disabled=false;aiInput.focus();}
-  });
-  renderAI();
   render();
 
   document.getElementById("drawerAccount").addEventListener("click",()=>{updateAccountUI();authBackdrop.classList.add("open");});
