@@ -27,7 +27,8 @@ body[data-skin="light"] .symbol{background:#eee;border-color:#ccc;color:#222}
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:var(--page-bg,var(--bg));color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;transition:background .25s ease,color .25s ease}
 main{width:min(820px,92vw);margin:0 auto;padding:15vh 0 42px}
-.brand{text-align:center;font-size:46px;font-weight:650;letter-spacing:.22em;margin:0 0 8px}
+.brand-wrap{position:relative;width:max-content;max-width:100%;margin:0 auto 8px;padding-top:0}
+.brand{text-align:center;font-size:46px;font-weight:650;letter-spacing:.22em;margin:0}
 .sub{text-align:center;color:#777;font-size:13px;margin:0 0 42px}
 .search{display:flex;gap:0;border:1px solid #3a3a3a;background:#171717;border-radius:7px;padding:4px}
 .search:focus-within{border-color:#777}
@@ -36,8 +37,8 @@ main{width:min(820px,92vw);margin:0 auto;padding:15vh 0 42px}
 .search button:hover,.add button:hover,.settings-toggle:hover,.setting-action:hover{background:#383838}
 .topbar{position:fixed;top:18px;right:20px;z-index:30;display:flex;justify-content:flex-end;margin:0}
 .settings-toggle{display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--text);font-family:Arial,sans-serif;font-size:27px;font-weight:400;line-height:1;cursor:pointer;transition:opacity .18s ease}.settings-toggle:hover{opacity:.68}
-.settings-panel{position:fixed;top:66px;right:20px;z-index:29;width:min(370px,calc(100vw - 32px));max-height:calc(100vh - 84px);overflow:auto;margin:0;padding:17px;border:1px solid var(--line);border-radius:10px;background:var(--panel);box-shadow:0 14px 40px rgba(0,0,0,.24);opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-10px) scale(.985);transform-origin:top right;transition:opacity .2s ease,transform .24s cubic-bezier(.2,.8,.2,1),visibility .24s}
-.settings-panel.open{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0) scale(1)}
+.settings-panel{position:fixed;top:0;left:0;right:auto;bottom:0;z-index:51;width:min(340px,86vw);max-height:100dvh;height:100dvh;overflow:auto;margin:0;padding:0 18px 24px;border:0;border-right:1px solid var(--line);border-radius:0;background:var(--panel);box-shadow:18px 0 55px rgba(0,0,0,.28);opacity:1;visibility:hidden;pointer-events:none;transform:translateX(-105%);transform-origin:left center;transition:transform .26s cubic-bezier(.2,.8,.2,1),visibility .26s}
+.settings-panel.open{opacity:1;visibility:visible;pointer-events:auto;transform:translateX(0)}
 @media(prefers-reduced-motion:reduce){.settings-panel{transition:none}}
 .settings-panel h2{margin:0 0 17px}
 .setting-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-top:1px solid var(--line);font-size:13px}
@@ -69,7 +70,7 @@ h2{font-size:11px;letter-spacing:.13em;font-weight:600;color:#777;margin:38px 0 
 .note{font-size:11px;line-height:1.6;color:#707070;margin-top:18px}
 .empty{color:#777;font-size:13px;padding:10px 2px}
 footer{text-align:center;color:#555;font-size:11px;margin-top:58px}
-@media(max-width:520px){.topbar{top:12px;right:12px}.settings-panel{top:58px;right:12px;width:calc(100vw - 24px)}main{padding-top:12vh}.brand{font-size:40px}.sub{margin-bottom:34px}.search button{padding:0 13px}.add button{width:100%}}
+@media(max-width:520px){.topbar{top:13px;left:14px}.settings-panel{width:min(330px,88vw)}main{padding-top:12vh}.brand{font-size:40px}.sub{margin-bottom:34px}.search button{padding:0 13px}.add button{width:100%}}
 
 
 .account-area{display:flex;justify-content:center;margin:-22px 0 24px}
@@ -97,13 +98,64 @@ footer{text-align:center;color:#555;font-size:11px;margin-top:58px}
 .install-hint strong{display:block;color:#eee;font-size:13px;font-weight:600;margin-bottom:4px}
 .install-hint .hint-close{float:right;border:0;background:transparent;color:#777;font-size:18px;cursor:pointer;margin:-5px -5px 0 8px}
 .install-hint .share-mark{display:inline-block;border:1px solid #666;border-radius:4px;padding:0 5px;color:#eee;font-weight:600}.privacy-warning{margin:10px 0 0;padding-top:9px;border-top:1px solid #333;color:#999}.privacy-warning strong{display:inline;color:#ccc;font-size:12px}
+
+/* Compact XINC app-style navigation drawer */
+.topbar{position:fixed;top:17px;left:20px;right:auto;z-index:52;margin:0}
+.settings-toggle{width:42px;height:42px;border-radius:10px;background:transparent;border:0;color:var(--text);font-size:0;position:relative}
+.settings-toggle:hover{background:rgba(127,127,127,.10);opacity:1}
+.drawer-backdrop{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.42);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .22s ease,visibility .22s}
+.drawer-backdrop.open{opacity:1;visibility:visible;pointer-events:auto}
+.drawer-head{height:68px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);margin:0 -18px 12px;padding:0 18px}
+.drawer-brand{font-size:17px;font-weight:700;letter-spacing:.18em}
+.drawer-close{border:0;background:transparent;color:var(--muted);font-size:25px;line-height:1;padding:5px;cursor:pointer}
+.drawer-account{width:100%;text-align:left;padding:12px 11px;margin:2px 0 12px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--text);font:inherit;font-size:13px;cursor:pointer}
+.settings-panel h2{margin:12px 0 12px}
+.settings-panel .setting-row{padding:10px 0}
+@media(max-width:520px){.topbar{top:11px;left:12px}}
+@media(prefers-reduced-motion:reduce){.drawer-backdrop{transition:none}}
+
+
+/* Gear button rotates with the drawer motion */
+.settings-toggle{display:grid;place-items:center}
+.settings-toggle .gear-icon{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+.settings-toggle[aria-expanded="true"] .gear-icon{transform:rotate(180deg)}
+.settings-toggle[aria-expanded="false"] .gear-icon{transform:rotate(0deg)}
+.drawer-profile{display:flex;align-items:center;gap:12px;padding:12px 0 15px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.profile-avatar-button{width:48px;height:48px;flex:0 0 48px;border:1px solid var(--line);border-radius:50%;overflow:hidden;background:var(--bg);color:var(--text);display:grid;place-items:center;font-size:18px;font-weight:650;cursor:pointer;padding:0}
+.profile-avatar-button img{width:100%;height:100%;object-fit:cover}
+.profile-details{min-width:0;display:flex;flex-direction:column;gap:3px}
+.profile-details strong{font-size:13px;font-weight:600}
+.profile-details small{font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:220px}
+.profile-upload-label{font-size:11px;color:var(--muted);text-decoration:underline;cursor:pointer;width:max-content}
+@media(prefers-reduced-motion:reduce){.settings-toggle .gear-icon{transition:none}}
+
+
+/* Compact expandable drawer groups */
+.drawer-section{border-bottom:1px solid var(--line);margin:0;padding:0}
+.drawer-section>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 2px;cursor:pointer;user-select:none}
+.drawer-section>summary::-webkit-details-marker{display:none}
+.section-summary-left{display:flex;align-items:center;gap:11px;min-width:0}
+.section-avatar{width:30px;height:30px;display:grid;place-items:center;border:1px solid var(--line);border-radius:9px;color:var(--text);font-size:15px;flex:none}
+.section-summary-left strong{display:block;font-size:13px;font-weight:600}
+.section-summary-left small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+.section-chevron{font-size:22px;color:var(--muted);transition:transform .2s ease}
+.drawer-section[open]>summary .section-chevron{transform:rotate(90deg)}
+.drawer-section-content{padding:0 2px 14px}
+.account-section .drawer-profile{border:0;margin:0;padding:8px 0 12px}
+.account-section .drawer-account{margin:5px 0 0}
+.account-delete-note{font-size:11px;line-height:1.45;color:var(--muted);margin:8px 2px 0}
+.settings-panel .drawer-section h2{margin:8px 0 10px}
+@media(prefers-reduced-motion:reduce){.section-chevron{transition:none}}
+
 </style>
 </head>
 <body>
 <main>
-  <h1 class="brand">XINC</h1>
+  <div class="brand-wrap" aria-label="XINC">
+    <h1 class="brand">XINC</h1>
+  </div>
   <p class="sub" data-i18n="subtitle">Dein Web. Deine Startseite.</p>
-  <div class="account-area"><button class="account-button" id="accountButton" type="button">Anmelden</button></div>
+  
   <div class="auth-notice" id="authNotice" role="status" aria-live="polite"><strong id="authNoticeTitle">E-Mail bestätigt!</strong><span id="authNoticeText">Dein XINC-Account wurde aktiviert. Du kannst dich jetzt anmelden.</span></div>
   <div class="auth-backdrop" id="authBackdrop" role="dialog" aria-modal="true" aria-labelledby="authTitle">
     <section class="auth-card">
@@ -126,8 +178,38 @@ footer{text-align:center;color:#555;font-size:11px;margin-top:58px}
     <span id="installInstructions">Füge XINC zu deinem Startbildschirm oder deinen Lesezeichen hinzu.</span>
     <p class="privacy-warning"><strong id="privacyTitle">Datenschutzhinweis:</strong> <span id="privacyText">Wenn du XINC direkt im Browser verwendest, kann dein Browser – abhängig von deinen Einstellungen – besuchte Seiten, Verlauf, Cookies und weitere Browserdaten speichern. Das gilt auch für externe Websites.</span></p>
   </aside>
-  <div class="topbar"><button class="settings-toggle" id="settingsToggle" type="button" aria-label="Einstellungen" title="Einstellungen" aria-expanded="false" aria-hidden="false">⚙︎</button></div>
-  <section class="settings-panel" id="settingsPanel" aria-label="Einstellungen">
+  <div class="topbar"><button class="settings-toggle" id="settingsToggle" type="button" aria-label="Menü öffnen" title="Menü öffnen" aria-expanded="false">
+      <svg class="gear-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M19.4 13a7.8 7.8 0 0 0 0-2l2-1.55-2-3.46-2.35.95a7.5 7.5 0 0 0-1.73-1L15 3.5h-4l-.36 2.44a7.5 7.5 0 0 0-1.73 1l-2.35-.95-2 3.46L6.6 11a7.8 7.8 0 0 0 0 2l-2.04 1.55 2 3.46 2.35-.95a7.5 7.5 0 0 0 1.73 1L11 20.5h4l.36-2.44a7.5 7.5 0 0 0 1.73-1l2.35.95 2-3.46L19.4 13Z"/>
+        <circle cx="13" cy="12" r="3.1"/>
+      </svg>
+    </button></div>
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <section class="settings-panel" id="settingsPanel" aria-label="XINC-Menü">
+    <div class="drawer-head"><span class="drawer-brand">XINC</span><button class="drawer-close" id="drawerClose" type="button" aria-label="Menü schließen">×</button></div>
+    <details class="drawer-section account-section" id="accountSection">
+      <summary><span class="section-summary-left"><span class="section-avatar">●</span><span><strong>Account</strong><small id="accountSummary">Anmelden oder Account verwalten</small></span></span><span class="section-chevron">›</span></summary>
+      <div class="drawer-section-content">
+        <div class="drawer-profile">
+          <button class="profile-avatar-button" id="profileAvatarButton" type="button" aria-label="Profilbild auswählen">
+            <img id="profileAvatar" alt="" hidden>
+            <span id="profileAvatarFallback">X</span>
+          </button>
+          <div class="profile-details">
+            <strong id="profileName">XINC-Profil</strong>
+            <small id="profileEmail">Nicht angemeldet</small>
+            <label class="profile-upload-label" for="profileImageInput">Profilbild ändern</label>
+            <input id="profileImageInput" type="file" accept="image/*" hidden>
+          </div>
+        </div>
+        <button class="drawer-account" id="drawerAccount" type="button">Anmelden / Account erstellen</button>
+        <button class="drawer-account" id="accountDeleteInfo" type="button" hidden>Account löschen</button>
+        <p class="account-delete-note" id="accountDeleteNote" hidden>Das Löschen eines Accounts muss sicher über den XINC-Server eingerichtet werden. Diese Funktion ist noch nicht verfügbar.</p>
+      </div>
+    </details>
+    <details class="drawer-section" open>
+      <summary><span class="section-summary-left"><span class="section-avatar">⚙</span><span><strong>Einstellungen</strong><small>Darstellung, Sprache und Suche</small></span></span><span class="section-chevron">›</span></summary>
+      <div class="drawer-section-content">
     <h2 data-i18n="settings">EINSTELLUNGEN</h2>
     <div class="setting-row"><div><strong data-i18n="language">Sprache</strong><small data-i18n="languageHelp">Sprache der XINC-Oberfläche.</small></div><select id="languageSetting"><option value="auto">Automatisch</option></select></div>
     <div class="setting-row"><div><strong data-i18n="appearance">Darstellung</strong><small data-i18n="appearanceHelp">Wähle das Aussehen von XINC.</small></div><select id="themeSetting"><option value="dark">Dunkel</option><option value="light">Hell</option><option value="system">Wie Gerät</option></select></div>
@@ -135,6 +217,8 @@ footer{text-align:center;color:#555;font-size:11px;margin-top:58px}
     <div class="setting-row"><div><strong data-i18n="searchEngine">Suchmaschine</strong><small data-i18n="searchEngineHelp">Wohin deine Suchanfragen weitergeleitet werden.</small></div><select id="engineSetting"><option value="duck">DuckDuckGo</option><option value="google">Google</option><option value="startpage">Startpage</option></select></div>
     <div class="setting-row"><div><strong data-i18n="shortcuts">Shortcuts</strong><small data-i18n="shortcutsHelp">Eigene Website-Verknüpfungen auf diesem Gerät entfernen.</small></div><button class="setting-action" id="resetShortcuts" type="button"><span id="resetText">Zurücksetzen</span></button></div>
     <div class="setting-row"><div><strong data-i18n="privacy">Datenschutz</strong><small data-i18n="privacyHelp">XINC speichert keine Suchhistorie. Browser und externe Websites können trotzdem Daten verarbeiten.</small></div><span aria-hidden="true">ⓘ</span></div>
+      </div>
+    </details>
   </section>
   <form class="search" id="searchForm">
     <input id="query" type="search" placeholder="Im Web suchen oder Adresse eingeben" id="searchPlaceholder" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -161,7 +245,7 @@ footer{text-align:center;color:#555;font-size:11px;margin-top:58px}
   let supabaseClient = null;
   let currentUser = null;
   let syncTimer = null;
-  const accountButton = document.getElementById("accountButton");
+  const accountButton = null; // Account access is now inside the settings drawer.
   const authBackdrop = document.getElementById("authBackdrop");
   const authForm = document.getElementById("authForm");
   const authStatus = document.getElementById("authStatus");
@@ -251,7 +335,15 @@ footer{text-align:center;color:#555;font-size:11px;margin-top:58px}
     } else { scheduleCloudSave(); }
   }
   function updateAccountUI(){
-    accountButton.textContent=currentUser ? (currentUser.email||authText("account")) : authText("login");
+    refreshProfileAvatar();
+    const accountSummary=document.getElementById("accountSummary");
+    if(accountSummary) accountSummary.textContent=currentUser?(currentUser.email||"Angemeldet"):"Anmelden oder Account verwalten";
+    const drawerAccount=document.getElementById("drawerAccount");
+    if(drawerAccount) drawerAccount.textContent=currentUser?"Account-Details / Passwort":"Anmelden / Account erstellen";
+    const deleteInfo=document.getElementById("accountDeleteInfo");
+    const deleteNote=document.getElementById("accountDeleteNote");
+    if(deleteInfo) deleteInfo.hidden=!currentUser;
+    if(deleteNote) deleteNote.hidden=!currentUser;
     document.getElementById("authLogout").hidden=!currentUser;
     document.getElementById("authSubmit").hidden=!!currentUser;
     document.getElementById("authSwitch").hidden=!!currentUser;
@@ -307,9 +399,56 @@ footer{text-align:center;color:#555;font-size:11px;margin-top:58px}
       shortcuts.push({name,url}); save(); render(); event.target.reset();
     }catch{alert((window.xincTranslations||translations.de).invalid);}
   });
+
+  // Profile image is stored locally in this browser. Cloud file storage is not configured.
+  const PROFILE_IMAGE_KEY="xinc_profile_image_v1";
+  const profileAvatar=document.getElementById("profileAvatar");
+  const profileFallback=document.getElementById("profileAvatarFallback");
+  const profileImageInput=document.getElementById("profileImageInput");
+  function refreshProfileAvatar(){
+    let saved="";
+    try{saved=localStorage.getItem(PROFILE_IMAGE_KEY)||"";}catch{}
+    if(saved){
+      profileAvatar.src=saved;profileAvatar.hidden=false;profileFallback.hidden=true;
+    }else{
+      profileAvatar.removeAttribute("src");profileAvatar.hidden=true;profileFallback.hidden=false;
+    }
+    const label=currentUser?.email||"XINC-Profil";
+    document.getElementById("profileName").textContent=currentUser?"Dein XINC-Account":"XINC-Profil";
+    document.getElementById("profileEmail").textContent=currentUser?.email||"Profilbild auf diesem Gerät";
+    profileFallback.textContent=(currentUser?.email||"X").slice(0,1).toUpperCase();
+  }
+  document.getElementById("profileAvatarButton").addEventListener("click",()=>profileImageInput.click());
+  profileImageInput.addEventListener("change",()=>{
+    const file=profileImageInput.files?.[0];if(!file)return;
+    if(!file.type.startsWith("image/")){alert("Bitte wähle eine Bilddatei aus.");return;}
+    const reader=new FileReader();
+    reader.onload=()=>{
+      const img=new Image();
+      img.onload=()=>{
+        const canvas=document.createElement("canvas");
+        const scale=Math.min(1,320/Math.max(img.width,img.height));
+        canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
+        canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+        const compact=canvas.toDataURL("image/jpeg",.78);
+        try{localStorage.setItem(PROFILE_IMAGE_KEY,compact);refreshProfileAvatar();}
+        catch{alert("Das Bild ist zu groß. Bitte wähle ein kleineres Bild.");}
+      };
+      img.src=reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+  refreshProfileAvatar();
+
   const settingsPanel=document.getElementById("settingsPanel");
   const settingsToggle=document.getElementById("settingsToggle");
-  settingsToggle.addEventListener("click",()=>{const open=settingsPanel.classList.toggle("open");settingsToggle.setAttribute("aria-expanded",String(open));});
+  const drawerBackdrop=document.getElementById("drawerBackdrop");
+  const closeDrawer=()=>{settingsPanel.classList.remove("open");drawerBackdrop.classList.remove("open");settingsToggle.setAttribute("aria-expanded","false");settingsToggle.setAttribute("aria-label","Menü öffnen");settingsToggle.title="Menü öffnen";};
+  const openDrawer=()=>{settingsPanel.classList.add("open");drawerBackdrop.classList.add("open");settingsToggle.setAttribute("aria-expanded","true");settingsToggle.setAttribute("aria-label","Menü schließen");settingsToggle.title="Menü schließen";};
+  settingsToggle.addEventListener("click",()=>settingsPanel.classList.contains("open")?closeDrawer():openDrawer());
+  drawerBackdrop.addEventListener("click",closeDrawer);
+  document.getElementById("drawerClose").addEventListener("click",closeDrawer);
+  document.getElementById("drawerAccount").addEventListener("click",()=>{closeDrawer();updateAccountUI();authBackdrop.classList.add("open");});
   const themeSetting=document.getElementById("themeSetting");
   const engineSetting=document.getElementById("engineSetting");
   const languageSetting=document.getElementById("languageSetting");
@@ -333,7 +472,7 @@ footer{text-align:center;color:#555;font-size:11px;margin-top:58px}
   });
   render();
 
-  accountButton.addEventListener("click",()=>{updateAccountUI();authBackdrop.classList.add("open");});
+  document.getElementById("drawerAccount").addEventListener("click",()=>{updateAccountUI();authBackdrop.classList.add("open");});
   document.getElementById("authClose").addEventListener("click",()=>authBackdrop.classList.remove("open"));
   authBackdrop.addEventListener("click",e=>{if(e.target===authBackdrop)authBackdrop.classList.remove("open");});
   document.getElementById("authSwitch").addEventListener("click",()=>{authMode=authMode==="login"?"signup":"login";authStatus.textContent="";updateAccountUI();});
