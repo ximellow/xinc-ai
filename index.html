@@ -329,7 +329,7 @@ footer{text-align:center;color:#555;font-size:11px;margin-top:58px}
         <button type="submit"><span id="searchButtonText">Suchen</span></button>
       </form>
     </div>
-    <div class="ai-drawer" id="aiDrawer"><button class="ask-xinc" id="askXinc" type="button">✦ &nbsp;Teste jetzt XINC.AI aus</button></div>
+    <div class="ai-drawer" id="aiDrawer"><a class="ask-xinc" id="askXinc" href="./xinc-ai-chat.html">✦ &nbsp;Teste jetzt XINC.AI aus</a></div>
   </div>
 
   <h2 id="yourShortcutsTitle">DEINE SHORTCUTS</h2>
@@ -576,9 +576,6 @@ footer{text-align:center;color:#555;font-size:11px;margin-top:58px}
     if(!/^[a-z][a-z0-9+.-]*:\/\//i.test(q) && !q.includes(".") && !q.includes(" ")) target=engines[settings.engine]+encodeURIComponent(q);
     window.location.href=target;
     document.getElementById("query").value="";
-  });
-  document.getElementById("askXinc").addEventListener("click",()=>{
-    window.location.href="/xinc-ai-chat.html";
   });
   render();
 
