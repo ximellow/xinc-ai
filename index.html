@@ -247,6 +247,13 @@ footer{text-align:center;color:#555;font-size:11px;margin-top:58px}
 .ai-chat-send:disabled{opacity:.45;cursor:default}
 .ai-chat-hint{padding:0 14px 10px;text-align:center;color:var(--muted);font-size:10px}
 .ai-chat-status{padding:0 15px 8px;color:var(--muted);font-size:11px;min-height:20px}
+.ai-thinking{align-self:flex-start;display:flex;align-items:center;gap:9px;padding:10px 13px;border:1px solid var(--line);border-radius:15px;border-bottom-left-radius:5px;background:color-mix(in srgb,var(--text) 7%,transparent);color:var(--muted);font-size:12px}
+.ai-thinking-dots{display:flex;align-items:center;gap:4px;height:14px}
+.ai-thinking-dots i{display:block;width:6px;height:6px;border-radius:50%;background:#76d8ff;animation:aiBubble 1.15s ease-in-out infinite}
+.ai-thinking-dots i:nth-child(2){animation-delay:.16s}.ai-thinking-dots i:nth-child(3){animation-delay:.32s}
+@keyframes aiBubble{0%,60%,100%{transform:translateY(0) scale(.8);opacity:.5}30%{transform:translateY(-5px) scale(1.15);opacity:1}}
+@media(prefers-reduced-motion:reduce){.ai-thinking-dots i{animation:none;opacity:1}}
+
 @media(max-width:600px){.ai-chat-backdrop{padding:0;align-items:stretch}.ai-chat{width:100%;height:100dvh;max-height:100dvh;border-radius:0;border:0}.ai-chat-head{padding-top:env(safe-area-inset-top);height:calc(62px + env(safe-area-inset-top));flex-basis:calc(62px + env(safe-area-inset-top))}.ai-chat-compose{padding-bottom:calc(12px + env(safe-area-inset-bottom))}}
 
 </style>
@@ -642,17 +649,27 @@ footer{text-align:center;color:#555;font-size:11px;margin-top:58px}
   document.getElementById("aiChatClose").addEventListener("click",closeAI);
   aiBackdrop.addEventListener("click",e=>{if(e.target===aiBackdrop)closeAI();});
   document.getElementById("aiNewChat").addEventListener("click",()=>{if(!confirm("Diesen gespeicherten Chat wirklich löschen und neu starten?"))return;aiMessages=[];saveAI();aiStatus.textContent="Neuer Chat";renderAI();aiInput.focus();});
+  let aiThinkingTimer=null;
+  function showAIThinking(){
+    const bubble=document.createElement("div");bubble.className="ai-thinking";bubble.id="aiThinkingBubble";bubble.setAttribute("aria-label","XINC.AI denkt");
+    const dots=document.createElement("span");dots.className="ai-thinking-dots";dots.innerHTML="<i></i><i></i><i></i>";
+    const label=document.createElement("span");label.id="aiThinkingLabel";label.textContent="XINC.AI denkt seit 0 Sekunden …";
+    bubble.append(dots,label);aiMessagesEl.appendChild(bubble);aiMessagesEl.scrollTop=aiMessagesEl.scrollHeight;
+    const started=Date.now();
+    aiThinkingTimer=setInterval(()=>{const seconds=Math.floor((Date.now()-started)/1000);label.textContent=`XINC.AI denkt seit ${seconds} ${seconds===1?"Sekunde":"Sekunden"} …`;},250);
+  }
+  function hideAIThinking(){if(aiThinkingTimer){clearInterval(aiThinkingTimer);aiThinkingTimer=null;}document.getElementById("aiThinkingBubble")?.remove();}
   document.getElementById("aiChatForm").addEventListener("submit",async e=>{
     e.preventDefault();const content=aiInput.value.trim();if(!content)return;
-    aiMessages.push({role:"user",content});saveAI();renderAI();aiInput.value="";aiStatus.textContent="XINC.AI schreibt…";aiSend.disabled=true;
+    aiMessages.push({role:"user",content});saveAI();renderAI();aiInput.value="";aiStatus.textContent="";aiSend.disabled=true;showAIThinking();
     try{
       const response=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:aiMessages.slice(-20)})});
       const data=await response.json().catch(()=>({}));
       if(!response.ok)throw new Error(data.error||"Die KI ist gerade nicht erreichbar.");
       if(!data.answer)throw new Error("XINC.AI hat keine Antwort zurückgegeben.");
-      aiMessages.push({role:"assistant",content:String(data.answer)});saveAI();renderAI();aiStatus.textContent="";
-    }catch(err){aiStatus.textContent=err.message||"Verbindung fehlgeschlagen. Bitte erneut versuchen.";}
-    finally{aiSend.disabled=false;aiInput.focus();}
+      hideAIThinking();aiMessages.push({role:"assistant",content:String(data.answer)});saveAI();renderAI();
+    }catch(err){hideAIThinking();aiStatus.textContent=err.message||"Verbindung fehlgeschlagen. Bitte erneut versuchen.";}
+    finally{hideAIThinking();aiSend.disabled=false;aiInput.focus();}
   });
   renderAI();
   render();
