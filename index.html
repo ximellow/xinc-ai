@@ -42,7 +42,7 @@ body[data-skin="light"] .xinc-mark .xcut{fill:#f5f5f5}
 .portal-logo .inc-word{letter-spacing:.22em}
 .sub{text-align:center;color:#777;font-size:13px;margin:0 0 42px}
 .search-area{width:100%;max-width:620px;margin:0 auto 0}.search-line{display:flex;align-items:center;gap:7px}.search{display:flex;flex:1;min-width:0;gap:0;border:1px solid #3a3a3a;background:#171717;border-radius:7px;padding:4px}
-.search:focus-within{border-color:#777}.ai-drawer{display:flex;justify-content:center;max-height:none;opacity:1;overflow:visible;transform:none}.ask-xinc{margin-top:13px;padding:9px 15px;border:1px solid #343b44;border-radius:999px;background:#15191f;color:#cbd9e7;font-size:12px;letter-spacing:.025em;cursor:pointer;transition:border-color .18s,background .18s}.ask-xinc:hover{border-color:#71869b;background:#202b35;color:#fff}body[data-skin="light"] .ask-xinc{background:#f4f6f8;color:#384451;border-color:#d6dce2}
+.search:focus-within{border-color:#777}.ai-expand{flex:0 0 34px;width:34px;height:34px;border:1px solid #3a3a3a;border-radius:7px;background:#171717;color:#aaa;display:grid;place-items:center;cursor:pointer;font-size:17px;transition:transform .2s,border-color .2s,color .2s}.ai-expand[aria-expanded="true"]{transform:rotate(180deg);color:#eaf8ff;border-color:#657d91}.ai-expand:hover{color:#fff;border-color:#777}.ai-drawer{display:flex;justify-content:flex-end;max-height:0;opacity:0;overflow:hidden;transform:translateY(-4px);transition:max-height .22s ease,opacity .18s ease,transform .22s ease}.ai-drawer.open{max-height:48px;opacity:1;transform:translateY(0)}.ask-xinc{margin-top:7px;padding:6px 12px;border:1px solid #343b44;border-radius:999px;background:#15191f;color:#cbd9e7;font-size:11px;letter-spacing:.025em;cursor:pointer}.ask-xinc:hover{border-color:#71869b;color:#fff}body[data-skin="light"] .ai-expand{background:#fff;border-color:#ccc;color:#555}body[data-skin="light"] .ask-xinc{background:#f4f6f8;color:#384451;border-color:#d6dce2}
 .search input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--text);font-size:15px;padding:12px}
 .search button,.add button,.settings-toggle,.setting-action{border:1px solid #444;border-radius:5px;background:#292929;color:#eee;font-size:13px;padding:0 17px;cursor:pointer}
 .search button:hover,.add button:hover,.settings-toggle:hover,.setting-action:hover{background:#383838}
@@ -225,6 +225,30 @@ footer{text-align:center;color:#555;font-size:11px;margin-top:58px}
 .settings-panel .drawer-section h2{font-size:10px;letter-spacing:.12em;font-weight:600;color:var(--muted)}
 .settings-toggle{box-shadow:none}
 
+
+/* XINC.AI chat */
+.ai-chat-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.62);backdrop-filter:blur(8px);z-index:12000;display:none;align-items:center;justify-content:center;padding:16px}
+.ai-chat-backdrop.open{display:flex}
+.ai-chat{width:min(560px,100%);height:min(720px,88dvh);background:var(--panel,#181818);border:1px solid var(--line,#303030);border-radius:22px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 90px rgba(0,0,0,.45)}
+.ai-chat-head{height:62px;flex:0 0 62px;display:flex;align-items:center;justify-content:space-between;padding:0 17px;border-bottom:1px solid var(--line)}
+.ai-chat-brand{display:flex;align-items:center;gap:10px;font-weight:650;letter-spacing:.02em}
+.ai-chat-mark{width:24px;height:24px;color:#76d8ff}
+.ai-chat-head-actions{display:flex;gap:8px}
+.ai-chat-head button,.ai-chat-send{border:1px solid var(--line);background:transparent;color:var(--text);border-radius:10px;padding:8px 11px;font-size:12px;cursor:pointer}
+.ai-chat-messages{flex:1;overflow:auto;padding:18px 15px;display:flex;flex-direction:column;gap:13px}
+.ai-chat-empty{margin:auto;text-align:center;color:var(--muted);max-width:290px;line-height:1.55}
+.ai-chat-empty strong{display:block;color:var(--text);font-size:21px;margin-bottom:8px;letter-spacing:.08em}
+.ai-message{max-width:88%;padding:11px 13px;border-radius:15px;line-height:1.5;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.ai-message.user{align-self:flex-end;background:#263b4b;color:#f5fbff;border-bottom-right-radius:5px}
+.ai-message.assistant{align-self:flex-start;background:color-mix(in srgb,var(--text) 7%,transparent);border:1px solid var(--line);border-bottom-left-radius:5px}
+.ai-chat-compose{padding:12px;border-top:1px solid var(--line);display:flex;gap:9px;align-items:flex-end}
+.ai-chat-compose textarea{flex:1;min-height:44px;max-height:120px;resize:vertical;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--text);padding:12px;font:inherit;font-size:14px;outline:none}
+.ai-chat-send{background:var(--text);color:var(--bg);font-weight:650;min-height:44px;padding:0 16px}
+.ai-chat-send:disabled{opacity:.45;cursor:default}
+.ai-chat-hint{padding:0 14px 10px;text-align:center;color:var(--muted);font-size:10px}
+.ai-chat-status{padding:0 15px 8px;color:var(--muted);font-size:11px;min-height:20px}
+@media(max-width:600px){.ai-chat-backdrop{padding:0;align-items:stretch}.ai-chat{width:100%;height:100dvh;max-height:100dvh;border-radius:0;border:0}.ai-chat-head{padding-top:env(safe-area-inset-top);height:calc(62px + env(safe-area-inset-top));flex-basis:calc(62px + env(safe-area-inset-top))}.ai-chat-compose{padding-bottom:calc(12px + env(safe-area-inset-bottom))}}
+
 </style>
 </head>
 <body>
@@ -328,8 +352,9 @@ footer{text-align:center;color:#555;font-size:11px;margin-top:58px}
         <input id="query" type="search" placeholder="Im Web suchen oder Adresse eingeben" id="searchPlaceholder" autocomplete="off" autocapitalize="off" spellcheck="false">
         <button type="submit"><span id="searchButtonText">Suchen</span></button>
       </form>
+      <button class="ai-expand" id="aiExpand" type="button" aria-label="XINC AI öffnen" aria-expanded="false">⌄</button>
     </div>
-    <div class="ai-drawer" id="aiDrawer"><a class="ask-xinc" id="askXinc" href="./xinc-ai-chat.html">✦ &nbsp;Teste jetzt XINC.AI aus</a></div>
+    <div class="ai-drawer" id="aiDrawer"><button class="ask-xinc" id="askXinc" type="button">Ask XINC.AI</button></div>
   </div>
 
   <h2 id="yourShortcutsTitle">DEINE SHORTCUTS</h2>
@@ -343,6 +368,17 @@ footer{text-align:center;color:#555;font-size:11px;margin-top:58px}
   <p class="note" id="noteText">Deine Shortcuts werden nur in diesem Browser auf diesem Gerät gespeichert. Sie werden nicht in ein XINC-Konto hochgeladen. Im privaten/Inkognito-Modus kann der Browser sie nach dem Schließen löschen. XINC speichert keine Suchverläufe; Suchanfragen werden an DuckDuckGo weitergeleitet. Andere Websites und dein Browser können eigene Daten verarbeiten.</p>
   <footer>Made by Solo Developer Cansin</footer>
 </main>
+
+<div class="ai-chat-backdrop" id="aiChatBackdrop" role="dialog" aria-modal="true" aria-label="XINC.AI Chat">
+  <section class="ai-chat">
+    <header class="ai-chat-head"><div class="ai-chat-brand"><svg class="ai-chat-mark" viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M12 8h23l53 84H65zM88 8H65L12 92h23z"/></svg><span>XINC.AI</span></div><div class="ai-chat-head-actions"><button id="aiNewChat" type="button">Neuer Chat</button><button id="aiChatClose" type="button" aria-label="Chat schließen">×</button></div></header>
+    <div class="ai-chat-messages" id="aiChatMessages"><div class="ai-chat-empty" id="aiChatEmpty"><strong>Ask XINC.AI</strong>Was möchtest du wissen?</div></div>
+    <div class="ai-chat-status" id="aiChatStatus" role="status"></div>
+    <form class="ai-chat-compose" id="aiChatForm"><textarea id="aiChatInput" rows="1" maxlength="4000" placeholder="Nachricht an XINC.AI…" required></textarea><button class="ai-chat-send" id="aiChatSend" type="submit">Senden</button></form>
+    <div class="ai-chat-hint">Deine Unterhaltung wird automatisch auf diesem Gerät gespeichert.</div>
+  </section>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (() => {
@@ -577,6 +613,48 @@ footer{text-align:center;color:#555;font-size:11px;margin-top:58px}
     window.location.href=target;
     document.getElementById("query").value="";
   });
+  const aiExpand=document.getElementById("aiExpand");
+  const aiDrawer=document.getElementById("aiDrawer");
+  aiExpand.addEventListener("click",()=>{
+    const expanded=aiExpand.getAttribute("aria-expanded")==="true";
+    aiExpand.setAttribute("aria-expanded",String(!expanded));
+    aiDrawer.classList.toggle("open",!expanded);
+  });
+  // XINC.AI chat: messages are saved locally in this browser.
+  const aiBackdrop=document.getElementById("aiChatBackdrop");
+  const aiMessagesEl=document.getElementById("aiChatMessages");
+  const aiInput=document.getElementById("aiChatInput");
+  const aiStatus=document.getElementById("aiChatStatus");
+  const aiSend=document.getElementById("aiChatSend");
+  const AI_STORAGE_KEY="xinc_ai_conversation_v1";
+  let aiMessages=[];
+  try{aiMessages=JSON.parse(localStorage.getItem(AI_STORAGE_KEY)||"[]");if(!Array.isArray(aiMessages))aiMessages=[];}catch{aiMessages=[];}
+  const saveAI=()=>{try{localStorage.setItem(AI_STORAGE_KEY,JSON.stringify(aiMessages.slice(-60)));}catch{aiStatus.textContent="Speichern auf diesem Gerät ist nicht verfügbar.";}};
+  const renderAI=()=>{
+    aiMessagesEl.innerHTML="";
+    if(!aiMessages.length){const empty=document.createElement("div");empty.className="ai-chat-empty";empty.innerHTML="<strong>Ask XINC.AI</strong>Was möchtest du wissen?";aiMessagesEl.appendChild(empty);return;}
+    aiMessages.forEach(m=>{const el=document.createElement("div");el.className="ai-message "+(m.role==="user"?"user":"assistant");el.textContent=m.content;aiMessagesEl.appendChild(el);});
+    aiMessagesEl.scrollTop=aiMessagesEl.scrollHeight;
+  };
+  const openAI=()=>{aiBackdrop.classList.add("open");document.body.style.overflow="hidden";renderAI();setTimeout(()=>aiInput.focus(),80);};
+  const closeAI=()=>{aiBackdrop.classList.remove("open");document.body.style.overflow="";};
+  document.getElementById("askXinc").addEventListener("click",openAI);
+  document.getElementById("aiChatClose").addEventListener("click",closeAI);
+  aiBackdrop.addEventListener("click",e=>{if(e.target===aiBackdrop)closeAI();});
+  document.getElementById("aiNewChat").addEventListener("click",()=>{if(!confirm("Diesen gespeicherten Chat wirklich löschen und neu starten?"))return;aiMessages=[];saveAI();aiStatus.textContent="Neuer Chat";renderAI();aiInput.focus();});
+  document.getElementById("aiChatForm").addEventListener("submit",async e=>{
+    e.preventDefault();const content=aiInput.value.trim();if(!content)return;
+    aiMessages.push({role:"user",content});saveAI();renderAI();aiInput.value="";aiStatus.textContent="XINC.AI schreibt…";aiSend.disabled=true;
+    try{
+      const response=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:aiMessages.slice(-20)})});
+      const data=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(data.error||"Die KI ist gerade nicht erreichbar.");
+      if(!data.answer)throw new Error("XINC.AI hat keine Antwort zurückgegeben.");
+      aiMessages.push({role:"assistant",content:String(data.answer)});saveAI();renderAI();aiStatus.textContent="";
+    }catch(err){aiStatus.textContent=err.message||"Verbindung fehlgeschlagen. Bitte erneut versuchen.";}
+    finally{aiSend.disabled=false;aiInput.focus();}
+  });
+  renderAI();
   render();
 
   document.getElementById("drawerAccount").addEventListener("click",()=>{updateAccountUI();authBackdrop.classList.add("open");});
