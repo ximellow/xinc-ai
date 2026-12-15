@@ -179,7 +179,7 @@ footer{text-align:center;color:#555;font-size:11px;margin-top:58px}
 #xincSplash .portal-logo{position:relative;z-index:1;color:#fff;font:700 49px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.22em;padding-left:.22em;opacity:0;transform:translateY(38px) scale(.72,.18);filter:blur(7px);will-change:transform,opacity;display:flex;flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center;column-gap:0;row-gap:0;width:max-content;max-width:100%}
 #xincSplash .portal-logo .xinc-mark{flex:0 0 .92em}
 #xincSplash .portal-logo .inc-word{display:inline-block}
-#xincSplash .portal-logo .beta-word{flex:0 0 100%;text-align:center;margin-top:8px}
+#xincSplash .portal-logo .beta-word{flex-basis:100%;text-align:center;margin-top:8px}
 #xincSplash .beta-word{display:none;margin-top:8px;font-size:12px;line-height:1;letter-spacing:.34em;padding-left:.34em;font-weight:600;color:#82cfff}
 #xincSplash.android-beta .beta-word{display:block}
 @keyframes portal-open{0%{width:180px;height:3px;opacity:.5}35%{width:210px;height:9px;opacity:1}100%{width:245px;height:112px;opacity:.9}}
@@ -235,6 +235,9 @@ footer{text-align:center;color:#555;font-size:11px;margin-top:58px}
 
 
 .background-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.upload-background{display:inline-flex;align-items:center;cursor:pointer}.background-range{width:min(145px,45%);accent-color:var(--accent)}.background-custom-row{align-items:center}
+
+/* XINC.AI chat */
+.xinc-ai-entry{display:flex;justify-content:flex-end;margin:8px 2px 0}.xinc-ai-open{border:1px solid #394451;border-radius:999px;background:#15191f;color:#d7e5f2;padding:8px 14px;font-size:12px;cursor:pointer}.xinc-ai-backdrop{display:none;position:fixed;inset:0;z-index:10000;background:#000a;align-items:center;justify-content:center;padding:16px}.xinc-ai-backdrop.open{display:flex}.xinc-ai-panel{width:min(560px,100%);height:min(680px,88dvh);background:#11151b;border:1px solid #38414c;border-radius:18px;display:flex;flex-direction:column;overflow:hidden;color:#f3f5f7;box-shadow:0 20px 70px #0009}.xinc-ai-head{display:flex;align-items:center;justify-content:space-between;padding:15px 17px;border-bottom:1px solid #303741}.xinc-ai-head strong{font-size:16px}.xinc-ai-close{border:0;background:transparent;color:inherit;font-size:25px;padding:0 5px}.xinc-ai-messages{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:12px}.xinc-ai-msg{max-width:88%;padding:10px 13px;border-radius:13px;font-size:14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}.xinc-ai-msg.user{align-self:flex-end;background:#263747}.xinc-ai-msg.assistant{align-self:flex-start;background:#202630}.xinc-ai-form{display:flex;gap:8px;padding:12px;border-top:1px solid #303741}.xinc-ai-form textarea{flex:1;min-width:0;resize:none;max-height:110px;border:1px solid #424b57;border-radius:12px;background:#1a2028;color:#fff;padding:11px;font:inherit}.xinc-ai-form button{border:0;border-radius:11px;background:#dce8f2;color:#111;padding:0 15px;font-weight:600}.xinc-ai-note{font-size:10px;color:#9da8b5;padding:0 14px 10px;margin:0}body[data-skin="light"] .xinc-ai-panel{background:#fff;color:#171717}body[data-skin="light"] .xinc-ai-msg.assistant{background:#edf0f4}body[data-skin="light"] .xinc-ai-form textarea{background:#fff;color:#171717}
 </style>
 </head>
 <body>
@@ -344,6 +347,16 @@ footer{text-align:center;color:#555;font-size:11px;margin-top:58px}
         <button type="submit"><span id="searchButtonText">Suchen</span></button>
       </form>
     </div>
+    <div class="xinc-ai-entry"><button class="xinc-ai-open" id="xincAiOpen" type="button">⌄ &nbsp; Ask XINC.AI</button></div>
+  </div>
+
+  <div class="xinc-ai-backdrop" id="xincAiBackdrop" role="dialog" aria-modal="true" aria-label="XINC.AI">
+    <section class="xinc-ai-panel">
+      <header class="xinc-ai-head"><strong>✦ XINC.AI</strong><button class="xinc-ai-close" id="xincAiClose" type="button" aria-label="Schließen">×</button></header>
+      <div class="xinc-ai-messages" id="xincAiMessages"><div class="xinc-ai-msg assistant">Hallo! Ich bin XINC.AI. Wie kann ich dir helfen?</div></div>
+      <form class="xinc-ai-form" id="xincAiForm"><textarea id="xincAiInput" rows="1" maxlength="4000" placeholder="Nachricht an XINC.AI …" required></textarea><button type="submit" id="xincAiSend">Senden</button></form>
+      <p class="xinc-ai-note">KI-Antworten können Fehler enthalten. Deine Nachrichten werden zur Verarbeitung an OpenAI gesendet.</p>
+    </section>
   </div>
 
   <h2 id="yourShortcutsTitle">DEINE SHORTCUTS</h2>
@@ -608,6 +621,33 @@ footer{text-align:center;color:#555;font-size:11px;margin-top:58px}
   });
   render();
 
+  // XINC.AI chat connected to the Vercel /api/chat endpoint
+  (() => {
+    const backdrop=document.getElementById("xincAiBackdrop");
+    const openBtn=document.getElementById("xincAiOpen");
+    const closeBtn=document.getElementById("xincAiClose");
+    const form=document.getElementById("xincAiForm");
+    const input=document.getElementById("xincAiInput");
+    const messagesEl=document.getElementById("xincAiMessages");
+    const sendBtn=document.getElementById("xincAiSend");
+    const historyKey="xinc-ai-chat-history-v1";
+    let messages=[];
+    try { messages=JSON.parse(localStorage.getItem(historyKey)||"[]"); } catch { messages=[]; }
+    if(!Array.isArray(messages)) messages=[];
+    function draw(){messagesEl.innerHTML="";if(!messages.length){const welcome=document.createElement("div");welcome.className="xinc-ai-msg assistant";welcome.textContent="Hallo! Ich bin XINC.AI. Wie kann ich dir helfen?";messagesEl.append(welcome);}messages.forEach(m=>{const el=document.createElement("div");el.className="xinc-ai-msg "+(m.role==="user"?"user":"assistant");el.textContent=m.content;messagesEl.append(el);});messagesEl.scrollTop=messagesEl.scrollHeight;}
+    function save(){try{localStorage.setItem(historyKey,JSON.stringify(messages.slice(-40)));}catch{}}
+    function show(){backdrop.classList.add("open");input.focus();}
+    function hide(){backdrop.classList.remove("open");}
+    openBtn.addEventListener("click",show);closeBtn.addEventListener("click",hide);backdrop.addEventListener("click",e=>{if(e.target===backdrop)hide();});
+    document.addEventListener("keydown",e=>{if(e.key==="Escape")hide();});
+    draw();
+    form.addEventListener("submit",async e=>{e.preventDefault();const content=input.value.trim();if(!content)return;messages.push({role:"user",content});input.value="";save();draw();sendBtn.disabled=true;sendBtn.textContent="…";
+      try{const response=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:messages.slice(-20)})});const data=await response.json();if(!response.ok)throw new Error(data.error||"Anfrage fehlgeschlagen.");messages.push({role:"assistant",content:data.answer||"Ich konnte keine Antwort erstellen."});}
+      catch(err){messages.push({role:"assistant",content:"Fehler: "+(err.message||"XINC.AI ist gerade nicht erreichbar.")});}
+      finally{save();draw();sendBtn.disabled=false;sendBtn.textContent="Senden";input.focus();}
+    });
+  })();
+
   document.getElementById("drawerAccount").addEventListener("click",()=>{updateAccountUI();authBackdrop.classList.add("open");});
   document.getElementById("authClose").addEventListener("click",()=>authBackdrop.classList.remove("open"));
   authBackdrop.addEventListener("click",e=>{if(e.target===authBackdrop)authBackdrop.classList.remove("open");});
@@ -662,7 +702,7 @@ footer{text-align:center;color:#555;font-size:11px;margin-top:58px}
     const start = startupLogo.getBoundingClientRect();
     const target = browserLogo.getBoundingClientRect();
     const dx = (target.left + target.width / 2) - (start.left + start.width / 2);
-    const dy = (target.top + target.height / 2) - (start.top + start.height / 2);
+    const dy = ((target.top + target.height / 2) - (start.top + start.height / 2));
     const scale = Math.min(1, target.height / start.height);
     if (reducedMotion) {
       startupLogo.style.opacity = "0";
