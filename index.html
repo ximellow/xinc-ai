@@ -176,7 +176,9 @@ footer{text-align:center;color:#555;font-size:11px;margin-top:58px}
 #xincSplash.done{opacity:0;visibility:hidden;pointer-events:none}
 #xincSplash .portal-stage{position:relative;width:min(78vw,360px);height:190px;display:grid;place-items:center}
 #xincSplash .portal-ring{position:absolute;left:50%;top:58%;width:180px;height:7px;transform:translate(-50%,-50%);border:1.5px solid #fff;border-radius:50%;box-shadow:0 0 9px rgba(255,255,255,.9),0 0 28px rgba(255,255,255,.42);animation:portal-open 1.65s cubic-bezier(.2,.75,.2,1) forwards}
-#xincSplash .portal-logo{position:relative;z-index:1;color:#fff;font:700 49px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.22em;padding-left:.22em;opacity:0;transform:translateY(38px) scale(.72,.18);filter:blur(7px);will-change:transform,opacity}
+#xincSplash .portal-logo{position:relative;z-index:1;color:#fff;font:700 49px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.22em;padding-left:.22em;opacity:0;transform:translateY(38px) scale(.72,.18);filter:blur(7px);will-change:transform,opacity;display:flex;flex-direction:column;align-items:center}
+#xincSplash .beta-word{display:none;margin-top:8px;font-size:12px;line-height:1;letter-spacing:.34em;padding-left:.34em;font-weight:600;color:#82cfff}
+#xincSplash.android-beta .beta-word{display:block}
 @keyframes portal-open{0%{width:180px;height:3px;opacity:.5}35%{width:210px;height:9px;opacity:1}100%{width:245px;height:112px;opacity:.9}}
 .brand{opacity:0;transition:opacity .35s ease}
 @media(prefers-reduced-motion:reduce){#xincSplash .portal-ring{animation:none;width:245px;height:112px}}
@@ -191,6 +193,8 @@ footer{text-align:center;color:#555;font-size:11px;margin-top:58px}
 #underConstruction h2{font-size:clamp(23px,5vw,30px);letter-spacing:-.03em;color:#fff;margin:0 0 12px;font-weight:600}
 #underConstruction p{font-size:13px;line-height:1.7;color:#999;margin:0;max-width:340px}
 #underConstruction .uc-platform{margin-top:27px;border:1px solid #333;border-radius:30px;padding:8px 13px;color:#aaa;font-size:11px}
+#underConstruction .uc-warning{display:none;margin-top:18px;padding:13px 15px;border:1px solid #594b2d;border-radius:12px;background:rgba(160,115,35,.10);color:#e6d5ad;font-size:12px;line-height:1.55;text-align:left}
+#underConstruction .uc-continue{display:none;margin-top:20px;padding:12px 24px;border:1px solid #777;border-radius:30px;background:#f4f4f4;color:#111;font-size:13px;font-weight:600;cursor:pointer}
 
 
 .vpn-content{padding-top:10px}
@@ -240,11 +244,13 @@ footer{text-align:center;color:#555;font-size:11px;margin-top:58px}
     <h2>Under Construction</h2>
     <p>XINC wird gerade für diese Plattform entwickelt. Die Version für dieses Gerät ist noch nicht bereit. Wir arbeiten daran, sie bald freizuschalten.</p>
     <div class="uc-platform" id="ucPlatform">PC-Version in Entwicklung</div>
+    <div class="uc-warning" id="androidHistoryWarning"><strong>Datenschutzhinweis:</strong> XINC für Android ist eine Beta-Version. Je nach verwendetem Browser und deinen Einstellungen können besuchte Seiten, ein Verlauf, Cookies oder andere Browserdaten gespeichert werden. Auch Suchmaschinen und besuchte Websites können Daten verarbeiten.</div>
+    <button class="uc-continue" id="androidBetaContinue" type="button">XINC Android Beta öffnen</button>
   </div>
 </div>
 
 <div id="xincSplash" aria-label="XINC startet" role="status">
-  <div class="portal-stage"><div class="portal-ring"></div><div class="portal-logo"><svg class="xinc-mark" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><defs><linearGradient id="xincMetal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4fbff"/><stop offset=".38" stop-color="#76d8ff"/><stop offset="1" stop-color="#347cff"/></linearGradient></defs><path class="xbeam" d="M12 8h23l53 84H65z"/><path class="xbeam" d="M88 8H65L12 92h23z"/><path class="xcut" d="M43 50l7-11 7 11-7 11z"/></svg><span class="inc-word">INC</span></div></div>
+  <div class="portal-stage"><div class="portal-ring"></div><div class="portal-logo"><svg class="xinc-mark" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><defs><linearGradient id="xincMetal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4fbff"/><stop offset=".38" stop-color="#76d8ff"/><stop offset="1" stop-color="#347cff"/></linearGradient></defs><path class="xbeam" d="M12 8h23l53 84H65z"/><path class="xbeam" d="M88 8H65L12 92h23z"/><path class="xcut" d="M43 50l7-11 7 11-7 11z"/></svg><span class="inc-word">INC</span><span class="beta-word">.beta</span></div></div>
 </div>
 <main>
   <div class="brand-wrap" aria-label="XINC">
@@ -647,6 +653,7 @@ footer{text-align:center;color:#555;font-size:11px;margin-top:58px}
   const startupLogo = xincSplash?.querySelector(".portal-logo");
   const browserLogo = document.querySelector(".brand");
   const portalRing = xincSplash?.querySelector(".portal-ring");
+  if (xincSplash && /Android/i.test(navigator.userAgent || "")) xincSplash.classList.add("android-beta");
   if (xincSplash && startupLogo && browserLogo) {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const start = startupLogo.getBoundingClientRect();
@@ -691,12 +698,26 @@ footer{text-align:center;color:#555;font-size:11px;margin-top:58px}
   const isAndroid = /Android/i.test(ua);
   const isMobile = isIOS || isAndroid || /Mobile/i.test(ua);
 
-  // XINC is currently available on iPhone only; show a launch notice elsewhere.
+  // Android beta is available; desktop remains under construction.
   if (isAndroid || (!isIOS && !isMobile)) {
     const gate = document.getElementById("underConstruction");
     const label = document.getElementById("ucPlatform");
     if (gate) gate.style.display = "grid";
-    if (label) label.textContent = isAndroid ? "ANDROID-VERSION IN ENTWICKLUNG" : "PC-VERSION IN ENTWICKLUNG";
+    if (isAndroid) {
+      document.querySelector("#underConstruction .uc-tag").textContent = "NOW AVAILABLE · BETA";
+      document.querySelector("#underConstruction h2").textContent = "XINC Android Beta ist da";
+      document.querySelector("#underConstruction p").textContent = "XINC ist jetzt als Beta für Android verfügbar. Bitte beachte den folgenden Datenschutzhinweis.";
+      if (label) label.textContent = "ANDROID · BETA VERSION";
+      document.getElementById("androidHistoryWarning").style.display = "block";
+      document.getElementById("androidBetaContinue").style.display = "inline-flex";
+      document.getElementById("androidBetaContinue").addEventListener("click", () => {
+        gate.style.display = "none";
+        document.documentElement.style.overflow = "";
+        try { sessionStorage.setItem("xinc_android_beta_notice_seen", "1"); } catch {}
+      });
+    } else {
+      if (label) label.textContent = "PC-VERSION IN ENTWICKLUNG";
+    }
     document.documentElement.style.overflow = "hidden";
   }
 
