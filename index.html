@@ -89,8 +89,9 @@ footer{text-align:center;color:#555;font-size:11px;margin-top:58px}
 .auth-notice.show{display:block}.auth-notice strong{display:block;font-size:15px;margin-bottom:5px}.auth-notice span{font-size:13px;color:#b9d1bf}
 .account-button{border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--text);padding:9px 15px;font-size:13px;cursor:pointer}
 .account-button:hover{background:var(--panel)}
-.auth-backdrop{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.58);display:none;align-items:center;justify-content:center;padding:18px}
-.auth-backdrop.open{display:flex}
+.auth-backdrop{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.0);display:flex;align-items:center;justify-content:center;padding:18px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .24s ease,background .24s ease,visibility .24s}
+.auth-backdrop.open{opacity:1;visibility:visible;pointer-events:auto;background:rgba(0,0,0,.58)}
+.auth-card{transform:translateY(12px) scale(.985);opacity:.92;transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .24s ease}.auth-backdrop.open .auth-card{transform:translateY(0) scale(1);opacity:1}
 .auth-card{width:min(390px,100%);background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:22px;box-shadow:0 20px 70px rgba(0,0,0,.35)}
 .auth-card h2{margin:0 0 7px;font-size:18px;letter-spacing:0;color:var(--text)}
 .auth-card p{margin:0 0 18px;color:var(--muted);font-size:12px;line-height:1.5}
@@ -232,8 +233,9 @@ footer{text-align:center;color:#555;font-size:11px;margin-top:58px}
 
 
 /* XINC.AI chat */
-.ai-chat-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.62);backdrop-filter:blur(8px);z-index:12000;display:none;align-items:center;justify-content:center;padding:16px}
-.ai-chat-backdrop.open{display:flex}
+.ai-chat-backdrop{position:fixed;inset:0;background:rgba(0,0,0,0);backdrop-filter:blur(0);z-index:12000;display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .26s ease,background .26s ease,backdrop-filter .26s ease,visibility .26s}
+.ai-chat-backdrop.open{opacity:1;visibility:visible;pointer-events:auto;background:rgba(0,0,0,.62);backdrop-filter:blur(8px)}
+.ai-chat{transform:translateY(14px) scale(.985);opacity:.92;transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .26s ease}.ai-chat-backdrop.open .ai-chat{transform:translateY(0) scale(1);opacity:1}
 .ai-chat{width:min(560px,100%);height:min(720px,88dvh);background:var(--panel,#181818);border:1px solid var(--line,#303030);border-radius:22px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 90px rgba(0,0,0,.45)}
 .ai-chat-head{height:62px;flex:0 0 62px;display:flex;align-items:center;justify-content:space-between;padding:0 17px;border-bottom:1px solid var(--line)}
 .ai-chat-brand{display:flex;align-items:center;gap:10px;font-weight:650;letter-spacing:.02em}
@@ -250,7 +252,59 @@ footer{text-align:center;color:#555;font-size:11px;margin-top:58px}
 .ai-chat-compose textarea{flex:1;min-height:44px;max-height:120px;resize:vertical;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--text);padding:12px;font:inherit;font-size:14px;outline:none}
 .ai-chat-send{background:var(--text);color:var(--bg);font-weight:650;min-height:44px;padding:0 16px}
 .ai-chat-send:disabled{opacity:.45;cursor:default}
+
+.ai-chat-tool{min-height:42px;padding:0 10px;border:1px solid var(--line);border-radius:11px;background:transparent;color:var(--text);font-size:11px;white-space:nowrap;cursor:pointer}
+.ai-chat-tool:hover{background:color-mix(in srgb,var(--text) 7%,transparent)}
+.ai-generate-image{border-color:color-mix(in srgb,#76d8ff 38%,var(--line));color:#9edfff}
+.ai-attachment-preview{padding:9px 12px 0;display:flex;gap:8px;align-items:center}
+.ai-attachment-preview[hidden]{display:none}
+.ai-attachment-thumb{width:62px;height:62px;object-fit:cover;border-radius:9px;border:1px solid var(--line)}
+.ai-attachment-remove{border:1px solid var(--line);background:transparent;color:var(--text);border-radius:8px;padding:6px 9px;font-size:11px}
+.ai-message-image{display:block;max-width:min(360px,100%);max-height:360px;object-fit:contain;border-radius:12px;margin-top:8px;border:1px solid var(--line)}
+.ai-message .ai-image-caption{font-size:11px;opacity:.72;margin-top:5px}
+.ai-message{overflow:hidden}
+.ai-chat-compose textarea{min-width:0}
+@media(max-width:650px){
+ .ai-chat-compose{gap:5px;flex-wrap:wrap}
+ .ai-chat-compose textarea{order:1;flex:1 1 100%;width:100%;min-height:42px}
+ .ai-chat-compose .ai-chat-tool{order:2;min-height:38px;flex:1}
+ .ai-chat-compose .ai-chat-send{order:2;min-height:38px;flex:1}
+}
 .ai-chat-hint{padding:0 14px 10px;text-align:center;color:var(--muted);font-size:10px}
+.ai-chat-workspace{width:min(980px,100%);height:min(780px,92dvh);max-width:980px}
+.ai-chat-layout{display:flex;flex:1;min-height:0}
+.ai-chat-sidebar{width:230px;flex:0 0 230px;border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;background:color-mix(in srgb,var(--text) 3%,var(--panel))}
+.ai-sidebar-heading{display:flex;align-items:center;justify-content:space-between;padding:15px 13px 10px;color:var(--muted);font-size:10px;letter-spacing:.12em;font-weight:700}
+.ai-sidebar-heading button{width:29px;height:29px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--text);font-size:19px;line-height:1;cursor:pointer}
+.ai-chat-list{overflow:auto;flex:1;padding:3px 8px 12px}
+.ai-chat-list-item{width:100%;display:flex;align-items:center;gap:7px;text-align:left;border:1px solid transparent;border-radius:9px;padding:10px 9px;margin:2px 0;background:transparent;color:var(--text);cursor:pointer}
+.ai-chat-list-item.active{background:color-mix(in srgb,#76d8ff 12%,transparent);border-color:color-mix(in srgb,#76d8ff 28%,var(--line))}
+.ai-chat-list-title{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+.ai-chat-list-delete{border:0;background:transparent;color:var(--muted);font-size:16px;padding:1px 4px;cursor:pointer}
+.ai-chat-list-empty{padding:12px 9px;color:var(--muted);font-size:11px;line-height:1.5}
+.ai-sidebar-note{margin:0;padding:10px 12px;border-top:1px solid var(--line);font-size:10px;line-height:1.4;color:var(--muted)}
+.ai-chat-main{display:flex;flex:1;min-width:0;min-height:0;flex-direction:column}
+.ai-chat-main .ai-chat-messages{min-height:0}
+.ai-chat-head-actions button{white-space:nowrap}
+@media(max-width:650px){
+ .ai-chat-workspace{width:100%;height:100dvh;max-height:100dvh;border-radius:0;border:0}
+ .ai-chat-head{height:auto;min-height:calc(62px + env(safe-area-inset-top));flex-basis:auto;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px}
+ .ai-chat-brand{gap:6px;font-size:13px}.ai-chat-mark{width:20px;height:20px}
+ .ai-chat-head-actions{gap:5px}.ai-chat-head button{font-size:10px;padding:7px 8px}
+ .ai-chat-sidebar{width:116px;flex-basis:116px}
+ .ai-sidebar-heading{padding:12px 7px 8px;font-size:8px;letter-spacing:.05em}
+ .ai-chat-list{padding:2px 5px 8px}
+ .ai-chat-list-item{padding:9px 6px;gap:3px}
+ .ai-chat-list-title{font-size:10px}
+ .ai-chat-list-delete{font-size:13px;padding:0 2px}
+ .ai-sidebar-note{font-size:9px;padding:8px 7px}
+ .ai-chat-main .ai-chat-messages{padding:14px 10px}
+ .ai-chat-compose{padding:9px 8px calc(9px + env(safe-area-inset-bottom))}
+}
+@media(max-width:390px){
+ .ai-chat-sidebar{width:96px;flex-basis:96px}
+ .ai-chat-head-actions button{padding:6px 6px;font-size:9px}
+}
 .ai-chat-status{padding:0 15px 8px;color:var(--muted);font-size:11px;min-height:20px}
 .ai-thinking{align-self:flex-start;display:flex;align-items:center;gap:9px;padding:10px 13px;border:1px solid var(--line);border-radius:15px;border-bottom-left-radius:5px;background:color-mix(in srgb,var(--text) 7%,transparent);color:var(--muted);font-size:12px}
 .ai-thinking-dots{display:flex;align-items:center;gap:4px;height:14px}
@@ -371,7 +425,7 @@ footer{text-align:center;color:#555;font-size:11px;margin-top:58px}
       </form>
       <button class="ai-expand" id="aiExpand" type="button" aria-label="XINC AI öffnen" aria-expanded="false">⌄</button>
     </div>
-    <div class="ai-drawer" id="aiDrawer"><button class="ask-xinc" id="askXinc" type="button">Ask XINC.AI</button></div>
+    <div class="ai-drawer" id="aiDrawer"><button class="ask-xinc" id="askXinc" type="button">KI-Chat-Seite öffnen</button></div>
   </div>
 
   <h2 id="yourShortcutsTitle">DEINE SHORTCUTS</h2>
@@ -387,12 +441,35 @@ footer{text-align:center;color:#555;font-size:11px;margin-top:58px}
 </main>
 
 <div class="ai-chat-backdrop" id="aiChatBackdrop" role="dialog" aria-modal="true" aria-label="XINC.AI Chat">
-  <section class="ai-chat">
-    <header class="ai-chat-head"><div class="ai-chat-brand"><svg class="ai-chat-mark" viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M12 8h23l53 84H65zM88 8H65L12 92h23z"/></svg><span>XINC.AI</span></div><div class="ai-chat-head-actions"><button id="aiNewChat" type="button">Neuer Chat</button><button id="aiChatClose" type="button" aria-label="Chat schließen">×</button></div></header>
-    <div class="ai-chat-messages" id="aiChatMessages"><div class="ai-chat-empty" id="aiChatEmpty"><strong>Ask XINC.AI</strong>Was möchtest du wissen?</div></div>
-    <div class="ai-chat-status" id="aiChatStatus" role="status"></div>
-    <form class="ai-chat-compose" id="aiChatForm"><textarea id="aiChatInput" rows="1" maxlength="4000" placeholder="Nachricht an XINC.AI…" required></textarea><button class="ai-chat-send" id="aiChatSend" type="submit">Senden</button></form>
-    <div class="ai-chat-hint">Deine Unterhaltung wird automatisch auf diesem Gerät gespeichert.</div>
+  <section class="ai-chat ai-chat-workspace">
+    <header class="ai-chat-head">
+      <div class="ai-chat-brand"><svg class="ai-chat-mark" viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M12 8h23l53 84H65zM88 8H65L12 92h23z"/></svg><span>XINC.AI</span></div>
+      <div class="ai-chat-head-actions">
+        <button id="aiSaveChat" type="button">Chat speichern</button>
+        <button id="aiNewChat" type="button">+ Neuer Chat</button>
+        <button id="aiChatClose" type="button" aria-label="Chat schließen">×</button>
+      </div>
+    </header>
+    <div class="ai-chat-layout">
+      <aside class="ai-chat-sidebar">
+        <div class="ai-sidebar-heading"><span>DEINE CHATS</span><button id="aiSidebarNew" type="button" aria-label="Neuen Chat starten">+</button></div>
+        <div class="ai-chat-list" id="aiChatList"></div>
+        <p class="ai-sidebar-note">Chats werden auf diesem Gerät gespeichert.</p>
+      </aside>
+      <section class="ai-chat-main">
+        <div class="ai-chat-messages" id="aiChatMessages"><div class="ai-chat-empty"><strong>Ask XINC.AI</strong>Was möchtest du wissen?</div></div>
+        <div class="ai-chat-status" id="aiChatStatus" role="status"></div>
+        <div class="ai-attachment-preview" id="aiAttachmentPreview" hidden></div>
+        <form class="ai-chat-compose" id="aiChatForm">
+          <input id="aiImageInput" type="file" accept="image/png,image/jpeg,image/webp,image/heic,image/heif" hidden>
+          <button class="ai-chat-tool" id="aiAttachImage" type="button" aria-label="Bild hochladen" title="Bild hochladen">＋ Bild</button>
+          <textarea id="aiChatInput" rows="1" maxlength="4000" placeholder="Nachricht an XINC.AI…"></textarea>
+          <button class="ai-chat-tool ai-generate-image" id="aiGenerateImage" type="button" title="Bild mit KI erstellen">✦ Bild erstellen</button>
+          <button class="ai-chat-send" id="aiChatSend" type="submit">Senden</button>
+        </form>
+        <div class="ai-chat-hint">Unterhaltungen bleiben gespeichert, bis du sie löschst.</div>
+      </section>
+    </div>
   </section>
 </div>
 
@@ -637,52 +714,179 @@ footer{text-align:center;color:#555;font-size:11px;margin-top:58px}
     aiExpand.setAttribute("aria-expanded",String(!expanded));
     aiDrawer.classList.toggle("open",!expanded);
   });
-  // XINC.AI chat: messages are saved locally in this browser.
+  // XINC.AI chat workspace: saved chats, image understanding and image generation.
   const aiBackdrop=document.getElementById("aiChatBackdrop");
   const aiMessagesEl=document.getElementById("aiChatMessages");
   const aiInput=document.getElementById("aiChatInput");
   const aiStatus=document.getElementById("aiChatStatus");
   const aiSend=document.getElementById("aiChatSend");
-  const AI_STORAGE_KEY="xinc_ai_conversation_v1";
-  let aiMessages=[];
-  try{aiMessages=JSON.parse(localStorage.getItem(AI_STORAGE_KEY)||"[]");if(!Array.isArray(aiMessages))aiMessages=[];}catch{aiMessages=[];}
-  const saveAI=()=>{try{localStorage.setItem(AI_STORAGE_KEY,JSON.stringify(aiMessages.slice(-60)));}catch{aiStatus.textContent="Speichern auf diesem Gerät ist nicht verfügbar.";}};
+  const aiChatList=document.getElementById("aiChatList");
+  const aiImageInput=document.getElementById("aiImageInput");
+  const aiAttachmentPreview=document.getElementById("aiAttachmentPreview");
+  const AI_STORAGE_KEY="xinc_ai_chats_v3";
+  const LEGACY_STORAGE_KEY="xinc_ai_chats_v2";
+  const makeChatId=()=>("chat_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,8));
+  const makeChatTitle=(messages)=>{
+    const first=messages.find(m=>m.role==="user"&&m.content);
+    if(!first)return "Neuer Chat";
+    const clean=String(first.content).replace(/\s+/g," ").trim();
+    return clean.length>35?clean.slice(0,35)+"…":clean;
+  };
+  let aiChats=[],activeChatId=null,pendingImage=null;
+  try{
+    let stored=JSON.parse(localStorage.getItem(AI_STORAGE_KEY)||"null");
+    if(!Array.isArray(stored))stored=JSON.parse(localStorage.getItem(LEGACY_STORAGE_KEY)||"[]");
+    if(Array.isArray(stored))aiChats=stored.filter(c=>c&&typeof c.id==="string"&&Array.isArray(c.messages));
+  }catch{aiChats=[];}
+  const newChatRecord=()=>({id:makeChatId(),title:"Neuer Chat",messages:[],updatedAt:Date.now()});
+  if(aiChats.length){aiChats.sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));activeChatId=aiChats[0].id;}
+  else{const fresh=newChatRecord();aiChats=[fresh];activeChatId=fresh.id;}
+  const aiMessages=()=>aiChats.find(c=>c.id===activeChatId)?.messages||[];
+  const persistChats=()=>{
+    try{
+      aiChats.sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+      aiChats=aiChats.slice(0,8);
+      const compact=aiChats.map(c=>({...c,messages:(c.messages||[]).slice(-18)}));
+      localStorage.setItem(AI_STORAGE_KEY,JSON.stringify(compact));
+      localStorage.removeItem(LEGACY_STORAGE_KEY);
+    }catch{aiStatus.textContent="Der lokale Speicher ist voll. Entferne ältere Chats oder Bilder.";}
+  };
+  const updateActiveChat=()=>{
+    const chat=aiChats.find(c=>c.id===activeChatId);if(!chat)return;
+    chat.title=makeChatTitle(chat.messages);chat.updatedAt=Date.now();persistChats();
+  };
+  const renderChatList=()=>{
+    aiChatList.innerHTML="";
+    [...aiChats].sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).forEach(chat=>{
+      const item=document.createElement("div");item.className="ai-chat-list-item"+(chat.id===activeChatId?" active":"");
+      const title=document.createElement("span");title.className="ai-chat-list-title";title.textContent=chat.title||"Neuer Chat";
+      const del=document.createElement("button");del.className="ai-chat-list-delete";del.type="button";del.textContent="×";del.setAttribute("aria-label","Chat löschen");
+      item.append(title,del);item.addEventListener("click",()=>switchAIChat(chat.id));
+      del.addEventListener("click",e=>{e.stopPropagation();deleteAIChat(chat.id);});aiChatList.appendChild(item);
+    });
+    if(!aiChats.length){const empty=document.createElement("div");empty.className="ai-chat-list-empty";empty.textContent="Noch keine Chats.";aiChatList.appendChild(empty);}
+  };
+  const appendMessageImage=(el,image)=>{
+    if(!image||!image.dataUrl)return;
+    const img=document.createElement("img");img.className="ai-message-image";img.src=image.dataUrl;img.alt="Bild im Chat";el.appendChild(img);
+  };
   const renderAI=()=>{
     aiMessagesEl.innerHTML="";
-    if(!aiMessages.length){const empty=document.createElement("div");empty.className="ai-chat-empty";empty.innerHTML="<strong>Ask XINC.AI</strong>Was möchtest du wissen?";aiMessagesEl.appendChild(empty);return;}
-    aiMessages.forEach(m=>{const el=document.createElement("div");el.className="ai-message "+(m.role==="user"?"user":"assistant");el.textContent=m.content;aiMessagesEl.appendChild(el);});
-    aiMessagesEl.scrollTop=aiMessagesEl.scrollHeight;
+    const messages=aiMessages();
+    if(!messages.length){
+      const empty=document.createElement("div");empty.className="ai-chat-empty";
+      const strong=document.createElement("strong");strong.textContent="Ask XINC.AI";
+      empty.append(strong,document.createTextNode("Was möchtest du wissen? Du kannst auch ein Bild hochladen."));aiMessagesEl.appendChild(empty);
+    }else{
+      messages.forEach(m=>{
+        const el=document.createElement("div");el.className="ai-message "+(m.role==="user"?"user":"assistant");
+        if(m.content) {const text=document.createElement("div");text.textContent=m.content;el.appendChild(text);}
+        appendMessageImage(el,m.image);
+        aiMessagesEl.appendChild(el);
+      });
+    }
+    aiMessagesEl.scrollTop=aiMessagesEl.scrollHeight;renderChatList();
   };
-  const openAI=()=>{aiBackdrop.classList.add("open");document.body.style.overflow="hidden";renderAI();setTimeout(()=>aiInput.focus(),80);};
+  const openAI=()=>{aiBackdrop.classList.add("open");document.body.style.overflow="hidden";renderAI();setTimeout(()=>aiInput.focus(),280);};
   const closeAI=()=>{aiBackdrop.classList.remove("open");document.body.style.overflow="";};
+  const switchAIChat=id=>{if(!aiChats.some(c=>c.id===id))return;activeChatId=id;aiStatus.textContent="";pendingImage=null;renderAttachmentPreview();renderAI();};
+  const createAIChat=()=>{
+    updateActiveChat();const chat=newChatRecord();aiChats.unshift(chat);activeChatId=chat.id;persistChats();
+    aiStatus.textContent="Neuer Chat gestartet.";pendingImage=null;renderAttachmentPreview();renderAI();aiInput.focus();
+  };
+  const saveCurrentAIChat=()=>{updateActiveChat();renderChatList();aiStatus.textContent="Chat auf diesem Gerät gespeichert.";};
+  const deleteAIChat=id=>{
+    if(!confirm("Diesen Chat wirklich löschen?"))return;
+    aiChats=aiChats.filter(c=>c.id!==id);
+    if(activeChatId===id){if(aiChats.length)activeChatId=aiChats[0].id;else{const fresh=newChatRecord();aiChats=[fresh];activeChatId=fresh.id;}}
+    persistChats();aiStatus.textContent="Chat gelöscht.";renderAI();
+  };
   document.getElementById("askXinc").addEventListener("click",openAI);
   document.getElementById("aiChatClose").addEventListener("click",closeAI);
   aiBackdrop.addEventListener("click",e=>{if(e.target===aiBackdrop)closeAI();});
-  document.getElementById("aiNewChat").addEventListener("click",()=>{if(!confirm("Diesen gespeicherten Chat wirklich löschen und neu starten?"))return;aiMessages=[];saveAI();aiStatus.textContent="Neuer Chat";renderAI();aiInput.focus();});
+  document.getElementById("aiNewChat").addEventListener("click",createAIChat);
+  document.getElementById("aiSidebarNew").addEventListener("click",createAIChat);
+  document.getElementById("aiSaveChat").addEventListener("click",saveCurrentAIChat);
+  const renderAttachmentPreview=()=>{
+    aiAttachmentPreview.innerHTML="";
+    if(!pendingImage){aiAttachmentPreview.hidden=true;return;}
+    aiAttachmentPreview.hidden=false;
+    const img=document.createElement("img");img.className="ai-attachment-thumb";img.src=pendingImage.dataUrl;img.alt="Ausgewähltes Bild";
+    const label=document.createElement("span");label.style.cssText="font-size:11px;color:var(--muted)";label.textContent="Bild bereit zum Senden";
+    const remove=document.createElement("button");remove.type="button";remove.className="ai-attachment-remove";remove.textContent="Entfernen";
+    remove.addEventListener("click",()=>{pendingImage=null;renderAttachmentPreview();});
+    aiAttachmentPreview.append(img,label,remove);
+  };
+  const compressImage=file=>new Promise((resolve,reject)=>{
+    if(!file.type.startsWith("image/"))return reject(new Error("Bitte wähle eine Bilddatei aus."));
+    const reader=new FileReader();
+    reader.onerror=()=>reject(new Error("Das Bild konnte nicht gelesen werden."));
+    reader.onload=()=>{
+      const img=new Image();
+      img.onerror=()=>reject(new Error("Dieses Bildformat kann nicht verarbeitet werden. Bitte nutze JPG oder PNG."));
+      img.onload=()=>{
+        const max=1100,scale=Math.min(1,max/Math.max(img.width,img.height));
+        const canvas=document.createElement("canvas");canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);
+        const ctx=canvas.getContext("2d");ctx.drawImage(img,0,0,canvas.width,canvas.height);
+        const dataUrl=canvas.toDataURL("image/jpeg",.68);
+        if(dataUrl.length>1_250_000)return reject(new Error("Das Bild ist zu groß. Bitte wähle ein kleineres Bild."));
+        resolve({mimeType:"image/jpeg",dataUrl});
+      };
+      img.src=reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+  document.getElementById("aiAttachImage").addEventListener("click",()=>aiImageInput.click());
+  aiImageInput.addEventListener("change",async()=>{
+    const file=aiImageInput.files?.[0];aiImageInput.value="";if(!file)return;
+    aiStatus.textContent="Bild wird vorbereitet …";
+    try{pendingImage=await compressImage(file);renderAttachmentPreview();aiStatus.textContent="Bild bereit. Schreibe eine Frage dazu oder sende es direkt.";}
+    catch(err){aiStatus.textContent=err.message;}
+  });
   let aiThinkingTimer=null;
-  function showAIThinking(){
-    const bubble=document.createElement("div");bubble.className="ai-thinking";bubble.id="aiThinkingBubble";bubble.setAttribute("aria-label","XINC.AI denkt");
+  function showAIThinking(labelText="XINC.AI denkt"){
+    const bubble=document.createElement("div");bubble.className="ai-thinking";bubble.id="aiThinkingBubble";
     const dots=document.createElement("span");dots.className="ai-thinking-dots";dots.innerHTML="<i></i><i></i><i></i>";
-    const label=document.createElement("span");label.id="aiThinkingLabel";label.textContent="XINC.AI denkt seit 0 Sekunden …";
+    const label=document.createElement("span");label.id="aiThinkingLabel";label.textContent=labelText+" seit 0 Sekunden …";
     bubble.append(dots,label);aiMessagesEl.appendChild(bubble);aiMessagesEl.scrollTop=aiMessagesEl.scrollHeight;
-    const started=Date.now();
-    aiThinkingTimer=setInterval(()=>{const seconds=Math.floor((Date.now()-started)/1000);label.textContent=`XINC.AI denkt seit ${seconds} ${seconds===1?"Sekunde":"Sekunden"} …`;},250);
+    const started=Date.now();aiThinkingTimer=setInterval(()=>{const seconds=Math.floor((Date.now()-started)/1000);label.textContent=labelText+" seit "+seconds+" "+(seconds===1?"Sekunde":"Sekunden")+" …";},250);
   }
   function hideAIThinking(){if(aiThinkingTimer){clearInterval(aiThinkingTimer);aiThinkingTimer=null;}document.getElementById("aiThinkingBubble")?.remove();}
+  const callChat=async messages=>{
+    const response=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages})});
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(data.error||"XINC.AI ist gerade nicht erreichbar.");
+    return data;
+  };
   document.getElementById("aiChatForm").addEventListener("submit",async e=>{
-    e.preventDefault();const content=aiInput.value.trim();if(!content)return;
-    aiMessages.push({role:"user",content});saveAI();renderAI();aiInput.value="";aiStatus.textContent="";aiSend.disabled=true;showAIThinking();
+    e.preventDefault();const content=aiInput.value.trim();if(!content&&!pendingImage)return;
+    const chat=aiChats.find(c=>c.id===activeChatId);if(!chat)return;
+    const userMessage={role:"user",content};
+    if(pendingImage)userMessage.image={...pendingImage};
+    chat.messages.push(userMessage);pendingImage=null;renderAttachmentPreview();updateActiveChat();renderAI();aiInput.value="";aiStatus.textContent="";aiSend.disabled=true;showAIThinking();
     try{
-      const response=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:aiMessages.slice(-20)})});
-      const data=await response.json().catch(()=>({}));
-      if(!response.ok)throw new Error(data.error||"Die KI ist gerade nicht erreichbar.");
+      const data=await callChat(chat.messages.slice(-18));
       if(!data.answer)throw new Error("XINC.AI hat keine Antwort zurückgegeben.");
-      hideAIThinking();aiMessages.push({role:"assistant",content:String(data.answer)});saveAI();renderAI();
-    }catch(err){hideAIThinking();aiStatus.textContent=err.message||"Verbindung fehlgeschlagen. Bitte erneut versuchen.";}
+      chat.messages.push({role:"assistant",content:String(data.answer)});updateActiveChat();renderAI();
+    }catch(err){aiStatus.textContent=err.message||"Verbindung fehlgeschlagen. Bitte erneut versuchen.";}
     finally{hideAIThinking();aiSend.disabled=false;aiInput.focus();}
   });
-  renderAI();
-  render();
+  document.getElementById("aiGenerateImage").addEventListener("click",async()=>{
+    const prompt=aiInput.value.trim();if(!prompt){aiStatus.textContent="Beschreibe zuerst, welches Bild XINC.AI erstellen soll.";aiInput.focus();return;}
+    const chat=aiChats.find(c=>c.id===activeChatId);if(!chat)return;
+    chat.messages.push({role:"user",content:"Bild erstellen: "+prompt});updateActiveChat();renderAI();aiInput.value="";aiSend.disabled=true;aiStatus.textContent="";showAIThinking("XINC.AI erstellt dein Bild");
+    try{
+      const response=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"generateImage",prompt})});
+      const data=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(data.error||"Das Bild konnte nicht erstellt werden.");
+      if(!data.image?.data||!data.image?.mimeType)throw new Error("XINC.AI hat kein Bild zurückgegeben.");
+      const dataUrl="data:"+data.image.mimeType+";base64,"+data.image.data;
+      chat.messages.push({role:"assistant",content:data.text||"Dein Bild ist fertig.",image:{mimeType:data.image.mimeType,dataUrl}});
+      updateActiveChat();renderAI();
+    }catch(err){aiStatus.textContent=err.message||"Bildgenerierung fehlgeschlagen.";}
+    finally{hideAIThinking();aiSend.disabled=false;aiInput.focus();}
+  });
+  persistChats();renderAI();render();
 
   document.getElementById("drawerAccount").addEventListener("click",()=>{updateAccountUI();authBackdrop.classList.add("open");});
   document.getElementById("authClose").addEventListener("click",()=>authBackdrop.classList.remove("open"));
