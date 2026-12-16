@@ -315,6 +315,31 @@ footer{text-align:center;color:#555;font-size:11px;margin-top:58px}
 
 @media(max-width:600px){.ai-chat-backdrop{padding:0;align-items:stretch}.ai-chat{width:100%;height:100dvh;max-height:100dvh;border-radius:0;border:0}.ai-chat-head{padding-top:env(safe-area-inset-top);height:calc(62px + env(safe-area-inset-top));flex-basis:calc(62px + env(safe-area-inset-top))}.ai-chat-compose{padding-bottom:calc(12px + env(safe-area-inset-bottom))}}
 
+
+
+/* XINC motion system: subtle, consistent transitions across every overlay and page state */
+:root{--xinc-ease:cubic-bezier(.2,.8,.2,1)}
+.tile,.account-button,.search button,.add button,.setting-action,.ai-chat-tool,.ai-chat-send,.drawer-section>summary,.ai-chat-list-item,.drawer-close,.auth-actions button,.auth-links button{transition:background-color .2s ease,border-color .2s ease,color .2s ease,opacity .2s ease,transform .2s var(--xinc-ease),box-shadow .2s ease}
+.tile:active,.account-button:active,.search button:active,.add button:active,.setting-action:active,.ai-chat-tool:active,.ai-chat-send:active,.drawer-section>summary:active,.ai-chat-list-item:active,.auth-actions button:active{transform:scale(.985)}
+#underConstruction{opacity:0;transform:translateY(12px) scale(.99);transition:opacity .34s ease,transform .42s var(--xinc-ease)}
+#underConstruction.visible{opacity:1;transform:translateY(0) scale(1)}
+.auth-notice.show{animation:xincNoticeIn .38s var(--xinc-ease) both}
+.install-hint.visible{display:block;animation:xincNoticeIn .38s var(--xinc-ease) both}
+.settings-panel.open .drawer-section{animation:xincSectionIn .32s var(--xinc-ease) both}
+.settings-panel.open .drawer-section:nth-of-type(2){animation-delay:.025s}
+.settings-panel.open .drawer-section:nth-of-type(3){animation-delay:.05s}
+.settings-panel.open .drawer-section:nth-of-type(4){animation-delay:.075s}
+.ai-chat-backdrop.open .ai-chat-head,.ai-chat-backdrop.open .ai-chat-sidebar,.ai-chat-backdrop.open .ai-chat-main{animation:xincContentIn .34s var(--xinc-ease) both}
+.ai-chat-backdrop.open .ai-chat-sidebar{animation-delay:.025s}
+.ai-chat-backdrop.open .ai-chat-main{animation-delay:.045s}
+@keyframes xincNoticeIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@keyframes xincSectionIn{from{opacity:0;transform:translateX(-7px)}to{opacity:1;transform:translateX(0)}}
+@keyframes xincContentIn{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  #underConstruction{transform:none}
+}
+
 </style>
 </head>
 <body>
@@ -990,6 +1015,7 @@ footer{text-align:center;color:#555;font-size:11px;margin-top:58px}
 
     if (!betaNoticeSeen) {
       gate.style.display = "grid";
+      requestAnimationFrame(() => gate.classList.add("visible"));
       gate.querySelector(".uc-tag").textContent = "NOW AVAILABLE · ANDROID BETA";
       gate.querySelector("h2").textContent = "XINC Android Beta ist da";
       gate.querySelector("p").textContent = "XINC ist jetzt für Android verfügbar. Bitte beachte den Beta- und Datenschutzhinweis.";
@@ -999,22 +1025,24 @@ footer{text-align:center;color:#555;font-size:11px;margin-top:58px}
       document.documentElement.style.overflow = "hidden";
 
       document.getElementById("androidBetaContinue").addEventListener("click", () => {
-        gate.style.display = "none";
+        gate.classList.remove("visible");
+        window.setTimeout(() => { gate.style.display = "none"; }, 260);
         document.documentElement.style.overflow = "";
         try { sessionStorage.setItem("xinc_android_beta_notice_seen", "1"); } catch {}
       });
     }
   } else if (!isIOS && !isMobile) {
-    if (gate) gate.style.display = "grid";
+    if (gate) { gate.style.display = "grid"; requestAnimationFrame(() => gate.classList.add("visible")); }
     if (label) label.textContent = "PC-VERSION IN ENTWICKLUNG";
     document.documentElement.style.overflow = "hidden";
   }
 
   let hintClosed = false;
   try { hintClosed = sessionStorage.getItem("xinc_hint_closed") === "1"; } catch {}
-  if (!isStandalone && !hintClosed) hint.style.display = "block";
+  if (!isStandalone && !hintClosed) { hint.style.display = "block"; requestAnimationFrame(() => hint.classList.add("visible")); }
   document.getElementById("closeHint").addEventListener("click", () => {
-    hint.style.display = "none";
+    hint.classList.remove("visible");
+    window.setTimeout(() => { hint.style.display = "none"; }, 260);
     try { sessionStorage.setItem("xinc_hint_closed", "1"); } catch {}
   });
 })();
