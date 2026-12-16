@@ -191,6 +191,11 @@ footer{text-align:center;color:#555;font-size:11px;margin-top:58px}
 #underConstruction h2{font-size:clamp(23px,5vw,30px);letter-spacing:-.03em;color:#fff;margin:0 0 12px;font-weight:600}
 #underConstruction p{font-size:13px;line-height:1.7;color:#999;margin:0;max-width:340px}
 #underConstruction .uc-platform{margin-top:27px;border:1px solid #333;border-radius:30px;padding:8px 13px;color:#aaa;font-size:11px}
+#underConstruction .beta-warning{display:none;margin-top:18px;padding:14px 15px;max-width:390px;border:1px solid #3b4149;border-radius:9px;background:#111820;color:#c5cbd2;text-align:left;font-size:12px;line-height:1.6}
+#underConstruction .beta-warning strong{display:block;color:#f1f3f5;font-size:12px;margin-bottom:5px}
+#underConstruction .beta-continue{display:none;margin-top:18px;min-height:44px;padding:0 22px;border:1px solid #d5e7f5;border-radius:7px;background:#eaf5ff;color:#111;font-size:13px;font-weight:650;cursor:pointer}
+#underConstruction .beta-continue:active{transform:scale(.98)}
+@media(max-width:600px){#underConstruction{padding:22px 18px}#underConstruction .uc-inner{width:min(440px,100%)}#underConstruction .uc-logo{margin-bottom:26px}}
 
 
 .vpn-content{padding-top:10px}
@@ -267,6 +272,11 @@ footer{text-align:center;color:#555;font-size:11px;margin-top:58px}
     <div class="uc-tag">COMING SOON</div>
     <h2>Under Construction</h2>
     <p>XINC wird gerade für diese Plattform entwickelt. Die Version für dieses Gerät ist noch nicht bereit. Wir arbeiten daran, sie bald freizuschalten.</p>
+    <div class="beta-warning" id="androidHistoryWarning">
+      <strong>Wichtiger Hinweis zum Browserverlauf</strong>
+      Je nach Browser und dessen Einstellungen können besuchte Seiten, Verlauf, Cookies und andere Browserdaten gespeichert werden. XINC selbst erstellt keinen eigenen Browserverlauf. Die Android-Version befindet sich noch in der Beta und kann Fehler enthalten.
+    </div>
+    <button class="beta-continue" id="androidBetaContinue" type="button">Trotzdem fortfahren</button>
     <div class="uc-platform" id="ucPlatform">PC-Version in Entwicklung</div>
   </div>
 </div>
@@ -766,18 +776,39 @@ footer{text-align:center;color:#555;font-size:11px;margin-top:58px}
   const isAndroid = /Android/i.test(ua);
   const isMobile = isIOS || isAndroid || /Mobile/i.test(ua);
 
-  // XINC is currently available on iPhone only; show a launch notice elsewhere.
-  if (isAndroid || (!isIOS && !isMobile)) {
-    const gate = document.getElementById("underConstruction");
-    const label = document.getElementById("ucPlatform");
+  // Android is available as a beta. Desktop remains under construction.
+  const gate = document.getElementById("underConstruction");
+  const label = document.getElementById("ucPlatform");
+
+  if (isAndroid) {
+    let betaNoticeSeen = false;
+    try { betaNoticeSeen = sessionStorage.getItem("xinc_android_beta_notice_seen") === "1"; } catch {}
+
+    if (!betaNoticeSeen) {
+      gate.style.display = "grid";
+      gate.querySelector(".uc-tag").textContent = "NOW AVAILABLE · ANDROID BETA";
+      gate.querySelector("h2").textContent = "XINC Android Beta ist da";
+      gate.querySelector("p").textContent = "XINC ist jetzt für Android verfügbar. Bitte beachte den Beta- und Datenschutzhinweis.";
+      document.getElementById("androidHistoryWarning").style.display = "block";
+      document.getElementById("androidBetaContinue").style.display = "inline-flex";
+      if (label) label.textContent = "ANDROID · BETA VERSION";
+      document.documentElement.style.overflow = "hidden";
+
+      document.getElementById("androidBetaContinue").addEventListener("click", () => {
+        gate.style.display = "none";
+        document.documentElement.style.overflow = "";
+        try { sessionStorage.setItem("xinc_android_beta_notice_seen", "1"); } catch {}
+      });
+    }
+  } else if (!isIOS && !isMobile) {
     if (gate) gate.style.display = "grid";
-    if (label) label.textContent = isAndroid ? "ANDROID-VERSION IN ENTWICKLUNG" : "PC-VERSION IN ENTWICKLUNG";
+    if (label) label.textContent = "PC-VERSION IN ENTWICKLUNG";
     document.documentElement.style.overflow = "hidden";
   }
 
-  if (!isStandalone && !sessionStorage.getItem("xinc_hint_closed")) {
-    hint.style.display = "block";
-  }
+  let hintClosed = false;
+  try { hintClosed = sessionStorage.getItem("xinc_hint_closed") === "1"; } catch {}
+  if (!isStandalone && !hintClosed) hint.style.display = "block";
   document.getElementById("closeHint").addEventListener("click", () => {
     hint.style.display = "none";
     try { sessionStorage.setItem("xinc_hint_closed", "1"); } catch {}
